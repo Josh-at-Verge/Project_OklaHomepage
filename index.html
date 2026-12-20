@@ -32,14 +32,25 @@ html[data-night] #zipForm input{color:inherit}
 <svg id="skyArt" role="img" viewBox="0 0 620 120" preserveAspectRatio="xMaxYMid slice"></svg>
 <div><b style="background:none;padding:0;color:#ffcf8b" id="town">Yukon, Oklahoma</b><time id="clock"></time><div id="date"></div></div>
 <form action="https://www.google.com/search"><input type="search" name="q" placeholder="Search Google" aria-label="Search Google" required><button aria-label="Search">→</button></form><nav id="displaySettings" aria-label="Location and appearance"><button id="placeButton" aria-label="Change ZIP code" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><span id="zipLabel">Auto</span></button><select id="theme" aria-label="Color mode" title="Auto follows your system theme"><option>Auto</option><option>Light</option><option>Dark</option></select></nav></div>
-<div class="grid"><section>
-<div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div><aside><button id="openGrid">Grid View</button><button id="openMap" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Map</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></div>
+<div id="presets" role="group" aria-label="Widget layout"><strong>Layout</strong>
+<button data-preset="stack" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h14v7H1z M1 10h14v7H1z M17 1h6v16h-6z"/></svg>Stacked</button>
+<button data-preset="columns" aria-pressed="true"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h5v16H1z M8 1h7v16H8z M17 1h6v16h-6z"/></svg>Columns</button>
+<button data-preset="camera" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h15v9H1z M18 1h5v9h-5z M1 12h22v5H1z"/></svg>Cameras first</button>
+<button data-preset="map" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h6v16H1z M9 1h14v9H9z M9 12h14v5H9z"/></svg>Map first</button>
+</div>
+<div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
+<header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
+<div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
 <iframe id="player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
 <footer><small id="count"></small><a id="source" target="_blank" rel="noopener"></a></footer>
 </section><section id="wx">
 <div class="row"><h2>Weather</h2><select id="provider" aria-label="Weather source"><option value="meso">Mesonet</option><option value="nws">Weather.gov</option></select></div>
 <div id="wxNow" aria-live="polite"></div>
 <button id="radarOpen" aria-controls="radarDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/><path d="M12 12L19 5"/></svg>Radar</button><div id="miniMap" aria-label="Local radar preview"></div><p id="miniStamp"><span id="miniTime"></span> · <a id="fullWx" target="_blank" rel="noopener">Forecast ↗</a></p>
+</section>
+<section id="mapWidget" aria-label="Camera map">
+<header><h2>Camera map</h2><button id="inlineRadar" aria-pressed="true">Radar</button><button id="openMap" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Expand</button></header>
+<div id="mapSlot"></div>
 </section>
 <style>
 main>header nav{width:auto;margin-left:auto}
@@ -98,7 +109,7 @@ const blobs=new Map(),directions=new Map();
 function attachView(frame,select,i){
 const road=roads[i-baseCount];
 select.hidden=!road;select.style.display=road?'':'none';select.replaceChildren();
-if(!road){frame.src=data[i][1];return}
+if(!road){frame.removeAttribute('srcdoc');frame.src=data[i][1];return}
 const angles=road[2];
 for(const [dir] of angles)select.append(new Option(dir,dir));
 let last=directions.get(i);if(last)select.value=last;
@@ -107,9 +118,9 @@ const [dir,url]=angles[select.selectedIndex];directions.set(i,dir);
 frame.title='ODOT '+names[i]+' · '+dir;
 if(!blobs.has(url)){
 const doc='<!doctype html><meta charset="utf-8"><style>body{background:#091110;margin:0;color:#fff;font:14px system-ui}video{width:100%;height:100vh;display:block}span{position:absolute;inset:40% 5% auto;text-align:center;pointer-events:none}</style><video autoplay muted playsinline controls></video><span>Connecting to ODOT…</span><script src="'+hlsURL+'"><\/script><script>const stream='+JSON.stringify(url)+';('+trafficPlayer.toString()+')()<\/script>';
-blobs.set(url,URL.createObjectURL(new Blob([doc],{type:'text/html'})))
+blobs.set(url,doc)
 }
-frame.src=blobs.get(url)
+frame.removeAttribute('src');frame.srcdoc=blobs.get(url)
 }
 select.onchange=load;load()
 }
@@ -127,7 +138,7 @@ const old=+menu.value;
 filter=value;try{localStorage.setItem('cameraType',filter)}catch{}
 sortCams();
 show(order.includes(old)?old:order[0]);
-if(atlas.open){find.value='';el('openMap').onclick();el('mapType').focus()}
+if(atlas.open){find.value='';el('openMap').onclick();el('mapType').focus()}else filterList()
 window.dispatchEvent(new Event('cameratype'))
 }
 function show(i){
@@ -139,6 +150,7 @@ el('count').textContent=net+' / '+(order.indexOf(i)+1)+' of '+order.length+' · 
 el('source').href=net==='ODOT'?url:net==='KFOR'?'https://kfor.com/kfor-weather-camera-network/':'https://www.news9.com/skycam-network';
 el('source').textContent='View on '+(net==='ODOT'?'OKTraffic':net)+' ↗';
 try{localStorage.setItem('cam-'+activeZip,url)}catch{}
+window.dispatchEvent(new Event('camerapick'))
 }
 menu.onchange=()=>show(+menu.value);
 el('prev').onclick=()=>show(order[(order.indexOf(+menu.value)+order.length-1)%order.length]);
@@ -378,7 +390,13 @@ window.addEventListener('pageshow',theme);
 theme();
 const points=[[35.61,-97.59],[35.533,-97.955],[35.537,-97.483],[35.258,-97.498],[35.566,-97.51],[35.138,-97.658],[35.53,-97.578],[35.455,-97.601],[35.052,-97.936],[35.469,-97.52],[35.877,-97.424],[35.387,-97.57],[35.475,-97.516],[35.482,-97.524],[35.527,-97.54],[36.154,-95.992],[36.095,-95.854],[36.121,-95.988],[36.081,-96.008],[36.748,-95.98],[36.06,-95.851],[36.277,-95.846],[36.189,-95.895],[36.022,-95.968]];
 points.push(...roads.map(p=>p[2][0].slice(2)));const atlas=el('atlas'),find=el('find');
-function choose(i){atlas.close();if(!el("wall").hidden)window.leaveGrid(i);else show(i);menu.focus()}
+function choose(i){
+  if(atlas.open)atlas.close();
+  if(!el("wall").hidden)window.leaveGrid(i);else show(i);
+  menu.focus({preventScroll:true});
+  const r=el('cameraWidget').getBoundingClientRect();
+  if(r.bottom<100||r.top>innerHeight-120)el('cameraWidget').scrollIntoView({block:'start'})
+}
 const views=['auto','bright','dark','liberty'],viewButtons=[...document.querySelectorAll('#views button')];
 let mapChoice='auto';
 try{const saved=localStorage.getItem('mapView');if(views.includes(saved))mapChoice=saved}catch{}
@@ -424,7 +442,7 @@ viewButtons.forEach((btn,i)=>btn.onclick=()=>{
 let visibleCameras=[];
 const groups=new Map();
 function arrange(){
-if(!map||!atlas.open||!markers.length)return;
+if(!map||!el('map').clientWidth||!markers.length)return;
 groups.clear();
 const anchors=[];
 const ids=visibleCameras.slice().sort((a,b)=>(b===+menu.value)-(a===+menu.value)||a-b);
@@ -452,11 +470,12 @@ const zoom=map.getZoom();
 if(zoom>=map.getMaxZoom()-0.1){
 const buttons=Array.from(el('list').children);
 buttons.forEach((btn,n)=>btn.style.display=ids.includes(n)?'flex':'none');
-el('list').scrollTop=0;buttons[i].focus();return
+el('list').scrollTop=0;if(!atlas.open)el('openMap').click();buttons[i].focus();return
 }
 map.easeTo({center:ll(points[i]),zoom:Math.min(map.getMaxZoom(),zoom+2),duration:320})
 }
 
+let mountingDashboard=false;
 function setup(){
 points.forEach((p,i)=>{
 const name=names[i],net=data[i][2],cls='dot'+(net==='News 9'?' nine':net==='ODOT'?' road':'');
@@ -479,10 +498,11 @@ markers.push(new maplibregl.Marker({element:node,anchor:"center",subpixelPositio
 map.on('moveend',arrange);map.on('resize',arrange);
 map.on('style.load',()=>{el('mapError').hidden=true});
 map.on('error',e=>{if(!e.tile&&!map.isStyleLoaded())el('mapError').hidden=false});
-new ResizeObserver(()=>{if(atlas.open)map.resize()}).observe(el('map'))
+new ResizeObserver(()=>{if(el('map').clientWidth){map.resize();arrange()}}).observe(el('map'))
 }
 el('openMap').onclick=()=>{
-if(!atlas.open)atlas.showModal();find.value='';markView();
+if(!atlas.open&&!mountingDashboard){atlas.append(el('layout'));atlas.showModal()}
+find.value='';markView();
 if(!el('list').children.length)setup();
 map?.resize();mapHome();
 markers.forEach((m,i)=>{m.getElement().classList.toggle('active',i===+menu.value);el('list').children[i].setAttribute('aria-current',String(i===+menu.value))});
@@ -811,7 +831,7 @@ zone=state==='OK'?'America/Chicago':undefined;tick();
 sortCams();
 let first=order[0];
 try{const saved=data.findIndex(c=>c[1]===localStorage.getItem('cam-'+zip));if(saved>=0)first=saved}catch{}
-show(first);mapHome();if(atlas.open)filterList();
+show(first);mapHome();if(map)filterList();
 updateWeather(state==='OK');window.dispatchEvent(new Event('zipchange'))
 }
 function autoLocate(){
@@ -935,7 +955,7 @@ for(let j=start;j<end;j++)tile(j);
 layout()
 }
 function reset(){
-ids=order.slice();page=0;player.removeAttribute('src');draw()
+ids=order.slice();page=0;player.removeAttribute('srcdoc');player.removeAttribute('src');draw()
 }
 el('openGrid').onclick=()=>{
 document.body.classList.add('wallMode');wall.hidden=false;window.scrollTo(0,0);reset();size.focus()
@@ -1093,7 +1113,7 @@ bounds();scans()
 }
 function change(open){
 full=open;panel.hidden=!open;document.body.classList.toggle('wallMode',open);
-if(open){window.scrollTo(0,0);el('player').removeAttribute('src')}else{show(+menu.value);el('radarOpen').focus({preventScroll:true})}
+if(open){window.scrollTo(0,0);el('player').removeAttribute('srcdoc');el('player').removeAttribute('src')}else{show(+menu.value);el('radarOpen').focus({preventScroll:true})}
 mount()
 }
 el('radarOpen').onclick=()=>change(true);
@@ -1242,6 +1262,8 @@ try{
 function label(){
   btn.setAttribute('aria-pressed',String(on));
   btn.textContent=on?'✓ Radar':'Radar';
+el('inlineRadar').textContent=btn.textContent;
+el('inlineRadar').setAttribute('aria-pressed',String(on));
   status.hidden=opacity.parentElement.hidden=!on;
   const time=scan?new Date(scan).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:zone,timeZoneName:'short'}):'';
   status.textContent=failed?'NWS radar unavailable · Retrying':!scan?'Checking NWS radar…':
@@ -1253,14 +1275,14 @@ function clear(){
   if(map.getSource(source))map.removeSource(source)
 }
 function draw(){
-  if(!ready||!on||!atlas.open||!scan||map.getSource(source))return;
+  if(!ready||!on||!scan||map.getSource(source))return;
   const tile=service+'&request=GetMap&version=1.1.1&layers=conus_bref_qcd&styles=&format=image/png&transparent=true&srs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&time='+encodeURIComponent(scan);
   map.addSource(source,{type:'raster',tiles:[tile],tileSize:512,maxzoom:10,bounds:[-130,20,-60,55],attribution:'NOAA / NWS radar'});
   const before=map.getLayer('roadSpeeds')?'roadSpeeds':map.getStyle().layers.find(l=>l.type==='symbol')?.id;
   map.addLayer({id:layer,type:'raster',source,paint:{'raster-opacity':opacity.value/100,'raster-fade-duration':0}},before)
 }
 async function update(){
-  if(!map||!atlas.open||!on||document.hidden||pending)return;
+  if(!map||!el('map').clientWidth||!on||document.hidden||pending)return;
   const controller=pending=new AbortController();
   try{
     const r=await fetch(service+'&request=GetCapabilities',{cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});
@@ -1288,14 +1310,117 @@ el('openMap').onclick=()=>{
     bound=true;ready=map.isStyleLoaded();
     map.on('style.load',()=>{ready=true;draw()});
     map.on('idle',()=>{if(!ready){ready=true;draw()}});
-    map.on('error',e=>{if(e.sourceId===source&&on&&atlas.open){failed=true;label()}});
+    map.on('error',e=>{if(e.sourceId===source&&on){failed=true;label()}});
   }
   label();update()
 };
-atlas.addEventListener('close',stop);
+el('inlineRadar').onclick=()=>btn.click();
+new ResizeObserver(()=>{if(!scan)update()}).observe(el('map'));
 document.addEventListener('visibilitychange',update);
 setInterval(update,120000);
 label()
+})();
+</script>
+<style>
+#presets{display:flex;gap:5px;align-items:center;margin:9px 0 0;flex-wrap:wrap}
+#presets strong{font-size:12px;letter-spacing:.7px;text-transform:uppercase;margin:0 6px;color:#526c64}
+[data-night] #presets strong{color:#bbd3ca}
+.wallMode #presets{display:none}
+#presets button,#inlineRadar{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;height:31px;border-radius:9px;font:600 13px system-ui;padding:0 11px}
+#presets svg{position:static;z-index:auto;width:20px;height:16px;opacity:.85}
+#presets button[aria-pressed=true],#inlineRadar[aria-pressed=true]{background:#145c51;color:white}
+[data-night] #presets button[aria-pressed=true],[data-night] #inlineRadar[aria-pressed=true]{background:#bee9d6;color:#123e39}
+#dashboard{--side:clamp(262px,24vw,360px);grid-template-columns:minmax(0,1fr) var(--side);grid-template-areas:"c w" "m w";align-items:stretch;gap:9px;margin-top:8px}
+#dashboard[data-layout=columns]{grid-template-columns:minmax(240px,.72fr) minmax(360px,1.35fr) minmax(310px,1fr);grid-template-areas:"w c m";align-items:stretch}
+#dashboard[data-layout=camera]{--side:clamp(260px,21vw,315px);grid-template-areas:"c w" "m m"}
+#dashboard[data-layout=map]{grid-template-columns:clamp(280px,28vw,420px) minmax(0,1fr);grid-template-areas:"w m" "w c"}
+#cameraWidget{grid-area:c;container-type:inline-size}
+#mapWidget{grid-area:m;display:flex;flex-direction:column;min-height:310px;container-type:inline-size}
+#wx{grid-area:w;display:flex;flex-direction:column}
+#wx #miniMap{flex:1 0 clamp(160px,23vh,265px);min-height:160px}
+#dashboard[data-layout=columns] #cameraWidget{display:flex;flex-direction:column}
+#dashboard[data-layout=columns] #player{flex:1;min-height:210px}
+#dashboard[data-layout=columns] #mapWidget{min-height:350px}
+@media(max-width:770px){#dashboard[data-layout=columns] #cameraWidget{display:block}}
+#cameraWidget header,#mapWidget header{padding:0 0 8px;gap:6px;min-height:40px;flex-wrap:nowrap}
+#cameraWidget h2,#mapWidget h2{font-size:18px;margin-right:auto;white-space:nowrap}
+#cameraWidget aside{width:auto;gap:5px;margin-left:auto}
+#cameraWidget aside button,#mapWidget header button{height:31px}
+#cameraWidget aside button:not(#openGrid){width:31px}
+#cameraWidget .camBar{flex-basis:100%}
+#cameraWidget #player{max-height:none}
+#dashboard[data-layout=stack] #cameraWidget #player,#dashboard[data-layout=map] #cameraWidget #player{height:clamp(250px,39dvh,505px)}
+#dashboard[data-layout=map] #mapWidget{min-height:clamp(380px,55dvh,710px)}
+#dashboard[data-layout=camera] #mapWidget{min-height:clamp(360px,50dvh,700px)}
+#dashboard[data-layout=columns] #mapWidget{min-height:clamp(410px,60dvh,740px)}
+#dashboard[data-layout=columns] #cameraWidget #player{height:clamp(260px,40dvh,560px)}
+#mapSlot{position:relative;flex:1;min-height:235px;isolation:isolate;border-radius:8px;overflow:hidden;background:#819e9622}
+#mapSlot #layout{display:block;position:absolute;inset:0}
+#mapSlot #map{height:100%;width:100%}
+#mapSlot #directory{display:none}
+#mapSlot #map .maplibregl-ctrl-attrib{font-size:10px}
+@container (max-width:390px){
+ #cameraWidget h2,#mapWidget h2{font-size:16px}
+ #cameraWidget aside{gap:3px}
+ #cameraWidget #openGrid,#mapWidget header button{font-size:12px;padding:0 8px}
+ #cameraWidget .camBar{flex-wrap:wrap}
+ #cameraWidget #cams{flex:1 0 100%;order:3;width:100%}
+ #cameraWidget #bearing{margin-left:auto}
+ #mapWidget #openMap svg{display:none}
+ #cameraWidget footer{flex-wrap:wrap;gap:4px}
+}
+@media(max-width:1000px){
+ #dashboard[data-layout=columns]{grid-template-columns:255px minmax(0,1fr);grid-template-areas:"w c" "m m"}
+ #dashboard[data-layout=columns] #cameraWidget #player{height:auto}
+}
+@media(max-width:770px){
+ #dashboard[data-layout]{grid-template-columns:minmax(0,1fr);grid-template-areas:"c" "m" "w"}
+ #dashboard[data-layout=columns]{grid-template-areas:"w" "c" "m"}
+ #dashboard[data-layout=camera]{grid-template-areas:"c" "w" "m"}
+ #dashboard[data-layout=map]{grid-template-areas:"m" "w" "c"}
+ #dashboard[data-layout] #cameraWidget #player{height:auto}
+ #presets strong{display:none}
+ #presets{display:grid;grid-template-columns:repeat(4,1fr)}
+ #presets button{padding:0 4px;gap:4px;font-size:12px}
+}
+@media(max-width:540px){
+ #presets button{flex-direction:column;height:45px;font-size:11px}
+ #presets svg{height:13px}
+}
+</style>
+<script>
+(()=>{
+const dashboard=el('dashboard'),buttons=[...el('presets').querySelectorAll('button')];
+function layout(value){
+  if(!buttons.some(b=>b.dataset.preset===value))value='columns';
+  dashboard.dataset.layout=value;
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===value)));
+  if(map)requestAnimationFrame(()=>{map.resize();arrange()})
+}
+let saved='columns';
+try{saved=localStorage.getItem('homepageLayout')}catch{}
+layout(saved);
+buttons.forEach(b=>b.onclick=()=>{
+  layout(b.dataset.preset);
+  try{localStorage.setItem('homepageLayout',b.dataset.preset)}catch{}
+});
+function dock(){
+  if(atlas.open)return;
+  el('mapSlot').append(el('layout'));
+  find.value='';
+  if(map){map.resize();filterList()}
+}
+atlas.addEventListener('close',dock);
+window.addEventListener('camerapick',()=>{
+  markers.forEach((m,i)=>{
+    const selected=i===+menu.value;
+    m.getElement().classList.toggle('active',selected);
+    el('list').children[i].setAttribute('aria-current',String(selected))
+  });
+});
+dock();
+mountingDashboard=true;
+try{el('openMap').onclick()}finally{mountingDashboard=false}
 })();
 </script>
 </html>
