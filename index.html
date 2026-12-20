@@ -37,7 +37,7 @@ html[data-night] #zipForm input{color:inherit}
 <button data-preset="columns" aria-pressed="true"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h5v16H1z M8 1h7v16H8z M17 1h6v16h-6z"/></svg>Columns</button>
 <button data-preset="camera" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h15v9H1z M18 1h5v9h-5z M1 12h22v5H1z"/></svg>Cameras first</button>
 <button data-preset="map" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h6v16H1z M9 1h14v9H9z M9 12h14v5H9z"/></svg>Map first</button>
-</div>
+<button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div>
 <div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
 <header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
 <div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
@@ -1390,7 +1390,7 @@ label()
 </style>
 <script>
 (()=>{
-const dashboard=el('dashboard'),buttons=[...el('presets').querySelectorAll('button')];
+const dashboard=el('dashboard'),buttons=[...el('presets').querySelectorAll('[data-preset]')];
 function layout(value){
   if(!buttons.some(b=>b.dataset.preset===value))value='columns';
   dashboard.dataset.layout=value;
@@ -1423,4 +1423,142 @@ mountingDashboard=true;
 try{el('openMap').onclick()}finally{mountingDashboard=false}
 })();
 </script>
-</html>
+<style>
+#presets #screenMode{margin-left:auto}
+#screenMode{display:inline-flex;align-items:center;gap:7px;width:auto;height:32px;border-radius:9px;padding:0 11px;font:600 13px system-ui}
+#screenMode svg{position:static;z-index:auto;width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+#screenMode[hidden]{display:none}
+#screenMode[aria-pressed=true] path{d:path("M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6")}
+@media(max-width:770px){
+ #presets{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+ #presets #screenMode{margin:0;padding:0 7px}
+ #screenMode span{display:none}
+}
+@media(min-width:1481px),(min-width:1000px) and (min-height:1400px), (display-mode:fullscreen) and (min-width:1024px){
+ main,#strip>div{max-width:none}
+ body:not(.wallMode) main{display:flex;flex-direction:column;min-height:calc(100dvh - var(--bar,52px));margin:0}
+ #dashboard{flex:1;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+ #dashboard[data-layout=columns]{grid-template-rows:minmax(0,1fr);grid-template-columns:22fr 43fr 35fr}
+ #dashboard[data-layout=stack]{grid-template-columns:2fr 1fr}
+ #dashboard[data-layout=camera]{grid-template-columns:3fr 2fr;grid-template-areas:"c w" "c m";grid-template-rows:auto minmax(300px,1fr)}
+ #dashboard[data-layout=map]{grid-template-columns:2fr 3fr;grid-template-areas:"w m" "c m";grid-template-rows:auto minmax(300px,1fr)}
+ #dashboard[data-layout] #cameraWidget{display:flex;flex-direction:column;min-height:280px}
+ #dashboard[data-layout] #cameraWidget #player{height:0;min-height:150px;flex:1 0 0;aspect-ratio:auto}
+ #dashboard[data-layout] #mapWidget{min-height:270px}
+ #dashboard #mapSlot{min-height:180px}
+ #dashboard #wx{min-width:0}
+ #dashboard #miniMap{flex:1 0 154px}
+ #dashboard:is([data-layout=camera],[data-layout=map]) #wx{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:6px 10px;grid-template-areas:"head radar" "obs mini" "obs stamp"}
+ #dashboard #wx .row{grid-area:head;margin:0}
+ #wxNow{grid-area:obs}
+ #dashboard #wx #radarOpen{grid-area:radar;margin:0}
+ #dashboard #wx #miniMap{grid-area:mini;margin-top:6px}
+ #dashboard #wx #miniStamp{grid-area:stamp}
+ #atlas{width:96vw;height:94dvh}
+ #atlas #layout{grid-template-columns:clamp(270px,19vw,500px) 1fr}
+ #atlas #directory{overflow:auto}
+ #atlas #list{overflow:visible}
+ #atlas #directory>*{flex-shrink:0}
+}
+@media(min-width:1481px) and (min-aspect-ratio:23/10){
+ #dashboard[data-layout]{grid-template-rows:minmax(0,1fr)}
+ #dashboard[data-layout=stack]{grid-template-columns:38fr 42fr 20fr;grid-template-areas:"c m w"}
+ #dashboard[data-layout=columns]{grid-template-columns:21fr 38fr 41fr;grid-template-areas:"w c m"}
+ #dashboard[data-layout=camera]{grid-template-columns:49fr 32fr 19fr;grid-template-areas:"c m w"}
+ #dashboard[data-layout=map]{grid-template-columns:50fr 31fr 19fr;grid-template-areas:"m c w"}
+ #dashboard[data-layout] #wx{display:flex;gap:0}
+ #dashboard[data-layout] #wx .row{margin-bottom:8px}
+ #dashboard[data-layout] #wx #radarOpen{margin-top:8px}
+}
+@media(min-width:1000px) and (max-aspect-ratio:4/5) and (min-height:1400px){
+ #dashboard[data-layout]{grid-template-columns:1fr;grid-template-rows:1fr 1fr auto;grid-template-areas:"c" "m" "w"}
+ #dashboard[data-layout=columns]{grid-template-rows:auto 1fr 1fr;grid-template-areas:"w" "c" "m"}
+ #dashboard[data-layout=camera]{grid-template-rows:1.4fr auto 1fr;grid-template-areas:"c" "w" "m"}
+ #dashboard[data-layout=map]{grid-template-rows:1.4fr auto 1fr;grid-template-areas:"m" "w" "c"}
+ #dashboard[data-layout] #wx{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:auto 1fr auto;gap:6px 14px;grid-template-areas:"head radar" "obs mini" "obs stamp";min-height:20dvh}
+}
+@media(min-width:1800px) and (min-height:900px),(min-width:1000px) and (min-height:1600px){
+ :root{--u:clamp(1px,min(.052vw,.091vh),2.1px)}
+ @media(orientation:portrait){:root{--u:clamp(1px,.092vw,2.1px)}}
+ body{font-size:calc(16 * var(--u))}
+ main,#strip>div{padding:calc(8 * var(--u)) calc(14 * var(--u))}
+ #dashboard,.hero,#presets{gap:calc(10 * var(--u))}
+ #dashboard,#presets{margin-top:calc(9 * var(--u))}
+ .grid section,.hero{padding:calc(11 * var(--u));border-radius:calc(14 * var(--u))}
+ .hero{padding-inline:calc(23 * var(--u));gap:4vw}
+ .hero form{max-width:calc(500 * var(--u))}
+ .hero #skyArt{width:auto;max-width:55%}
+ #clock{font-size:calc(46 * var(--u))}
+ #town,#count,#mapWidget #inlineRadar,#presets strong,#miniStamp,#miniStamp a,#wxNow time,#wxNow a,#source,#date,#strip small{font-size:calc(12 * var(--u))}
+ #displaySettings{width:auto}
+ #presets button,#tools button,#tools select,#tools span,#screenMode,#dashboard #provider,#dashboard #openMap,#dashboard #openGrid,#dashboard #homeType,#dashboard #bearing,#dashboard #radarOpen,#displaySettings #theme,#displaySettings #placeButton,#radarDialog button,#radarDialog footer,#atlas #views button,#atlas #mapType,#atlas #find,#atlas #list button,#dashboard #wxNow,#headline{font-size:calc(14 * var(--u))}
+ #presets button,#tools button,#tools select,#screenMode,#displaySettings #theme,#displaySettings #placeButton,#dashboard #cameraWidget aside button,#dashboard #mapWidget button,#dashboard #wx #radarOpen,#dashboard #homeType,#dashboard #bearing,#dashboard #provider,#radarDialog button,#atlas #views button,#atlas #mapType{height:calc(32 * var(--u));border-radius:calc(10 * var(--u));padding-inline:calc(10 * var(--u))}
+ #dashboard #cameraWidget aside button:not(#openGrid),.hero form button{width:calc(34 * var(--u));height:calc(34 * var(--u));font-size:calc(20 * var(--u));padding:0}
+ #presets svg,#screenMode svg,#dashboard #openMap svg,#wx #radarOpen svg{width:calc(19 * var(--u));height:calc(16 * var(--u))}
+ #dashboard h2,#dashboard #cams,#atlas h2,#radarTitle,#tools strong{font-size:calc(18 * var(--u))}
+ #dashboard #wxNow{padding:calc(12 * var(--u))}
+ #wxNow .reading strong{font-size:calc(40 * var(--u))}
+ #wxNow dl{gap:calc(4 * var(--u))}
+ #dashboard #cameraWidget header,#dashboard #mapWidget header,#dashboard .row{padding-bottom:calc(8 * var(--u))}
+ #dashboard #cameraWidget aside{gap:calc(6 * var(--u))}
+ #strip #headline{line-height:1.35;height:auto}
+ #dashboard #mapSlot,#dashboard #player,#wxNow,#miniMap{border-radius:calc(9 * var(--u))}
+}
+html[data-window-fit] main{max-width:none}
+html[data-window-fit] .hero{display:none}
+html[data-window-fit] #presets{margin-top:0}
+html[data-window-fit] #screenMode{background:#ffe1ae;color:#15372f}
+html[data-window-fit] #displaySettings{margin-left:auto;width:auto}
+@media(min-width:1024px) and (max-width:1480px){
+ html[data-window-fit] body:not(.wallMode) main{display:flex;flex-direction:column;min-height:calc(100dvh - var(--bar,52px))}
+ html[data-window-fit] #dashboard{flex:1}
+}
+@media(max-width:770px){html[data-window-fit] #presets #displaySettings{grid-column:1/-1}}
+</style>
+<script>
+(()=>{
+const button=el('screenMode'),root=document.documentElement;
+const enabled=!!(document.fullscreenEnabled&&root.requestFullscreen);
+button.hidden=false;
+function sync(){
+ const fallback=root.hasAttribute('data-window-fit');
+ const active=document.fullscreenElement===root||fallback;
+ const label=fallback?'Exit focus view':active?'Exit full screen':enabled?'Full screen':'Focus view';
+ button.querySelector('span').textContent=label;
+ button.title=fallback?'Browser fullscreen unavailable. Press Esc to exit focus view.':label;
+ button.setAttribute('aria-label',label);
+ button.setAttribute('aria-pressed',String(active));
+}
+function place(){
+ const host=!el('wall').hidden?el('tools'):!el('radarDialog').hidden?el('radarDialog').querySelector('header'):el('presets');
+ if(button.parentElement!==host)host.append(button)
+}
+const observer=new MutationObserver(place);
+for(const id of ['wall','radarDialog'])observer.observe(el(id),{attributes:true,attributeFilter:['hidden']});
+function placeControlsFallback(){
+ if(!document.body.classList.contains('wallMode')){
+ const host=root.hasAttribute('data-window-fit')?el('presets'):document.querySelector('.hero');
+ if(el('displaySettings').parentElement!==host)host.append(el('displaySettings'))
+ }
+}
+new MutationObserver(placeControlsFallback).observe(document.body,{attributes:true,attributeFilter:['class']});
+function focusMode(enabled){
+ root.toggleAttribute('data-window-fit',enabled);
+ placeControlsFallback();
+ sync();
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&root.hasAttribute('data-window-fit')&&!document.body.classList.contains('wallMode')&&!document.querySelector('dialog[open]'))focusMode(false)
+},true);
+button.onclick=async()=>{
+ if(root.hasAttribute('data-window-fit'))return focusMode(false);
+ if(!enabled)return focusMode(true);
+ try{
+   if(document.fullscreenElement===root)await document.exitFullscreen();
+   else await root.requestFullscreen();
+ }catch{focusMode(true)}
+};
+document.addEventListener('fullscreenchange',sync);
+sync();
+})();
+</script></html>
