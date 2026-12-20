@@ -2,7 +2,9 @@
 
 A single HTML start page for Oklahoma weather, radar and live cameras. No installation, build, local server or background updater is required.
 
-## Open the homepage
+[Open the live homepage](https://josh-at-verge.github.io/Project_OklaHomepage/)
+
+## Open a local copy
 
 1. [Download index.html](https://raw.githubusercontent.com/Josh-at-Verge/Project_OklaHomepage/main/index.html). If you see source text, use Save As and keep the .html extension.
 2. Open the saved file in a modern browser with JavaScript and WebGL 2 enabled.
