@@ -21,3 +21,7 @@ Project Homepage is independent of the following providers. Their services and m
 - [OpenFreeMap](https://openfreemap.org/) serves Bright, Dark and Liberty styles with [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). OpenStreetMap data is under the Open Database License.
 - [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) renders maps and 3D buildings. [hls.js](https://github.com/video-dev/hls.js) plays HLS video. The build retrieves pinned assets from [jsDelivr](https://www.jsdelivr.com/), verifies their SHA-256 checksums and includes upstream license notices in the generated page.
 - [Google Search](https://www.google.com/) receives searches submitted through the banner.
+
+## Optional home observations
+
+[Tempest by WeatherFlow](https://tempest.earth/) supplies owner-authorized station observations through the [Tempest Weather API](https://apidocs.tempestwx.com/reference/getstationobservation). A station and personal access token are required only for this optional source.
