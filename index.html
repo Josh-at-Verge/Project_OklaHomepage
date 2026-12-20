@@ -37,8 +37,8 @@ html[data-night] #zipForm input{color:inherit}
 <button data-preset="columns" aria-pressed="true"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h5v16H1z M8 1h7v16H8z M17 1h6v16h-6z"/></svg>Columns</button>
 <button data-preset="camera" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h15v9H1z M18 1h5v9h-5z M1 12h22v5H1z"/></svg>Cameras first</button>
 <button data-preset="map" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h6v16H1z M9 1h14v9H9z M9 12h14v5H9z"/></svg>Map first</button>
-<button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div>
-<div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
+<button id="myWidgets" hidden aria-pressed="false">My layout</button><button id="editWidgets">Edit layout</button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div>
+<div id="widgetTools" hidden><select id="addChoice" aria-label="Widget to add"></select><button id="addWidget">+ Add widget</button><span id="widgetHelp" role="status">Drag a corner to resize. Use arrows to reorder. Changes save automatically.</span><button id="finishWidgets">Done</button></div><div id="emptyWidgets" hidden><button id="startWidgets">Add your first widget</button></div><div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
 <header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
 <div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
 <iframe id="player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
@@ -145,7 +145,7 @@ function show(i){
 if(!order.includes(i))i=order[0];
 const [name,url,net]=data[i];menu.value=i;
 const frame=el('player');frame.title=net+' '+name;
-attachView(frame,el('bearing'),i);
+if(!el('cameraWidget').hidden)attachView(frame,el('bearing'),i);
 el('count').textContent=net+' / '+(order.indexOf(i)+1)+' of '+order.length+' · ~'+Math.round(miles(coords,points[i]))+' mi';
 el('source').href=net==='ODOT'?url:net==='KFOR'?'https://kfor.com/kfor-weather-camera-network/':'https://www.news9.com/skycam-network';
 el('source').textContent='View on '+(net==='ODOT'?'OKTraffic':net)+' ↗';
@@ -391,6 +391,7 @@ theme();
 const points=[[35.61,-97.59],[35.533,-97.955],[35.537,-97.483],[35.258,-97.498],[35.566,-97.51],[35.138,-97.658],[35.53,-97.578],[35.455,-97.601],[35.052,-97.936],[35.469,-97.52],[35.877,-97.424],[35.387,-97.57],[35.475,-97.516],[35.482,-97.524],[35.527,-97.54],[36.154,-95.992],[36.095,-95.854],[36.121,-95.988],[36.081,-96.008],[36.748,-95.98],[36.06,-95.851],[36.277,-95.846],[36.189,-95.895],[36.022,-95.968]];
 points.push(...roads.map(p=>p[2][0].slice(2)));const atlas=el('atlas'),find=el('find');
 function choose(i){
+  if(el("cameraWidget").hidden)window.dispatchEvent(new Event("restorecamera"));
   if(atlas.open)atlas.close();
   if(!el("wall").hidden)window.leaveGrid(i);else show(i);
   menu.focus({preventScroll:true});
@@ -1560,5 +1561,209 @@ button.onclick=async()=>{
 };
 document.addEventListener('fullscreenchange',sync);
 sync();
+})();
+</script><style>
+#presets [hidden],#dashboard>section[hidden],#widgetTools[hidden],.wallMode #widgetTools,.wallMode #emptyWidgets,#emptyWidgets[hidden]{display:none!important}
+#presets #editWidgets,#widgetTools button,.widgetBar button,#emptyWidgets button{border-radius:8px;width:auto;padding:0 10px;height:32px;font:600 13px system-ui}
+#presets #editWidgets,#widgetTools #finishWidgets,#emptyWidgets button{background:#156353;color:white}
+#widgetTools:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:9px;padding:9px;border:1px solid #859e9566;border-radius:12px;background:#8ea89e15}
+#widgetTools select{max-width:100%;font:600 14px system-ui;background:#829b9020;color:inherit;border-radius:8px;height:32px;padding:0 9px}
+#widgetHelp{font-size:13px;margin-right:auto}
+#emptyWidgets{text-align:center;padding:36px 10px}
+#dashboard[data-layout=custom]{grid-template: none / repeat(12,minmax(0,1fr));grid-auto-rows:var(--unit);grid-auto-flow:row;align-content:start;align-items:stretch;gap:10px;--unit:30px}
+#dashboard[data-layout=custom]>section{display:flex;flex-direction:column;position:relative;min-height:0!important;min-width:0;grid-area:auto;grid-column:span var(--span);grid-row:span var(--rows);order:var(--pos);overflow:auto}
+#dashboard[data-layout=custom] #cameraWidget #player{flex:1;height:0;min-height:145px;aspect-ratio:auto}
+#dashboard[data-layout=custom] #mapSlot{min-height:154px}
+#dashboard[data-layout=custom] #miniMap{flex:1 0 130px;min-height:130px}
+#dashboard[data-layout=custom] #wx>*:not(#miniMap){flex:none}
+#dashboard[data-layout=custom] .noteWidget input{font-weight:650;font-size:18px;color:inherit;padding:4px}
+.noteWidget textarea{width:100%;resize:none;color:inherit;background:transparent;font:inherit;line-height:1.55;flex:1;border:none;border-top:1px solid #829b9040;padding:10px 4px;margin-top:6px}
+.widgetBar,.resizeGrip{display:none}
+.editing>section{outline:2px dashed #5f9e93;outline-offset:-2px}
+.editing .widgetBar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;flex:none;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid #829b9040;font-size:12px}
+.widgetBar button{padding:0 7px;height:28px;min-width:28px}
+.widgetBar button:disabled{opacity:.4;cursor:default}
+.widgetBar .removeWidget{margin-left:auto;color:#a52e26;background:#ffe3dc}
+.widgetBar output{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+.editing .resizeGrip{display:block;position:absolute;right:0;bottom:0;z-index:5;touch-action:none;cursor:nwse-resize;border-radius:12px 0 0 0;width:30px;height:30px;background:#155e52;color:white;font-size:19px}
+.editing>section{padding-bottom:32px}
+.editing iframe{pointer-events:none}
+.editing .widgetBar{position:sticky;top:0;background:inherit;z-index:6}
+#dashboard:not([data-layout=custom]) .noteWidget{display:none}
+@media(max-width:770px){
+ #presets #editWidgets,#presets #myWidgets{grid-row:2;grid-column:span 2;height:32px;font-size:13px}
+ #presets #screenMode{grid-row:1;grid-column:5}
+ #widgetHelp{flex-basis:100%}
+}
+@media(max-width:650px){.widgetBar .widthControl{display:none}}
+</style>
+<script>
+(()=>{
+const player=el('player'),grid=el('dashboard'),tools=el('widgetTools'),pick=el('addChoice'),edit=el('editWidgets'),mine=el('myWidgets');
+const key='homepageWidgets.v1',names={wx:'Weather',cameraWidget:'Cameras',mapWidget:'Map'};
+const cards=new Map(Object.keys(names).map(id=>[id,el(id)]));
+let state=[],editing=false,custom=false;
+const clamp=(x,a,b)=>Math.min(b,Math.max(x,a));
+function load(){
+ try{
+  const value=JSON.parse(localStorage.getItem(key));
+  if(Array.isArray(value)&&value.every(x=>x&&typeof x.id==='string'&&(Object.hasOwn(names,x.id)||/^note-\d+$/.test(x.id))&&Number.isInteger(x.w)&&Number.isInteger(x.h)&&x.w>=1&&x.w<=12&&x.h>=3&&x.h<=200)&&new Set(value.map(x=>x.id)).size===value.length){
+    state=value;return true
+  }
+ }catch{}
+ return false
+}
+let exists=load();
+function save(){
+ exists=true;
+ try{localStorage.setItem(key,JSON.stringify(state));localStorage.setItem('homepageLayout','custom')}
+ catch{el('widgetHelp').textContent='Storage unavailable. Changes will only last for this session.'}
+}
+function seed(){
+ const notes=state.filter(x=>!Object.hasOwn(names,x.id));
+ const rect=grid.getBoundingClientRect();
+ state=Object.keys(names).map(id=>{
+   const r=el(id).getBoundingClientRect();
+   return {id,w:clamp(Math.round(12*(r.width+10)/(rect.width+10)),1,12),h:clamp(Math.round((r.height+10)/40),5,200),x:r.left,y:r.top}
+ }).sort((a,b)=>Math.abs(a.y-b.y)<5?a.x-b.x:a.y-b.y).map(({id,w,h})=>({id,w,h})).concat(notes)
+}
+function item(id){return state.find(x=>x.id===id)}
+function minima(id){
+ const factor=Math.max(1,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u'))||1);
+ const minWidth=(id==='cameraWidget'?320:id==='mapWidget'?292:245)*factor;
+ return [grid.clientWidth<650?12:clamp(Math.ceil(12*(minWidth+10)/(grid.clientWidth+10)),1,12),id==='wx'?10:id==='cameraWidget'?8:id==='mapWidget'?7:4]
+}
+function size(x){
+ const card=cards.get(x.id),[minW,minH]=minima(x.id);
+ const w=Math.max(minW,x.w),h=Math.max(minH,x.h);
+ card.style.setProperty('--span',w);
+ card.style.setProperty('--rows',h+(editing?2:0));
+ const bar=card.querySelector('.widgetBar');
+ bar.querySelector('output').textContent=w+'/12';
+ bar.querySelector('.heightLabel').textContent=(h*40-10)+'px';
+ for(const b of bar.querySelectorAll('[data-step]')){
+  const step=b.dataset.step;
+  b.disabled=step==='narrow'?w===minW:step==='wide'?w===12:step==='short'?h===minH:h===200
+ }
+}
+function refreshSizes(){if(custom&&grid.clientWidth)state.forEach(size)}
+function resize(id,w,h){
+ const x=item(id),[a,b]=minima(id);
+ if(w!==null)x.w=clamp(w,a,12);
+ if(h!==null)x.h=clamp(h,b,200);
+ size(x)
+}
+function makeNote(x){
+ const card=document.createElement('section');card.className='noteWidget';card.id=x.id;
+ const title=document.createElement('input'),body=document.createElement('textarea');
+ title.placeholder='Note title';title.value=x.title||'';title.setAttribute('aria-label','Note title');
+ body.placeholder='Write a note…';body.value=x.body||'';body.setAttribute('aria-label','Note text');
+ title.oninput=()=>{item(x.id).title=title.value;save()};
+ body.oninput=()=>{item(x.id).body=body.value;save()};
+ card.append(title,body);grid.append(card);cards.set(x.id,card);controls(card,x.id)
+}
+function controls(card,id){
+ const name=names[id]||'Note',bar=document.createElement('div');
+ bar.className='widgetBar';
+ function button(label,text,fn,cls=''){
+   const b=document.createElement('button');b.title=label;b.setAttribute('aria-label',label);b.textContent=text;b.onclick=fn;b.className=cls;bar.append(b);return b
+ }
+ function move(d){
+   const n=state.indexOf(item(id));
+   state.splice(n+d,0,state.splice(n,1)[0]);commit();card.scrollIntoView({block:'nearest'})
+ }
+ button('Move '+name+' earlier','←',()=>move(-1),'earlier');
+ button('Move '+name+' later','→',()=>move(1),'later');
+ function step(action,label,caption,dx,dy){
+   const b=button(label+' '+name,caption,()=>{
+     const x=item(id),[a,b]=minima(id);
+     resize(id,dx?Math.max(a,x.w)+dx:null,dy?Math.max(b,x.h)+dy:null);save()
+   },dx?'widthControl':'');
+   b.dataset.step=action
+ }
+ step('narrow','Narrow','−',-1,0);
+ const label=document.createElement('output');label.className='widthControl';label.title='Width in columns';bar.append(label);
+ step('wide','Widen','+',1,0);
+ step('short','Shorten','−',0,-1);
+ const height=document.createElement('span');height.className='heightLabel';bar.append(height);
+ step('tall','Increase height of','+',0,1);
+ button('Remove '+name,'×',()=>{
+   if(!names[id]&&(item(id).body||item(id).title)&&!confirm('Remove this note and its contents?'))return;
+   state=state.filter(x=>x.id!==id);
+   if(!names[id]){card.remove();cards.delete(id)}
+   commit();pick.focus()
+ },'removeWidget');
+ const grip=document.createElement('button');grip.className='resizeGrip';grip.textContent='◢';grip.title='Drag to resize or use arrow keys';grip.setAttribute('aria-label','Resize '+name+' with arrow keys');
+ let drag;
+ grip.onpointerdown=e=>{
+   if(e.button!==0)return;
+   grip.setPointerCapture(e.pointerId);
+   const x=item(id),[a,b]=minima(id);
+   drag={x:e.clientX,y:e.pageY,w:Math.max(x.w,a),h:Math.max(x.h,b),unit:(grid.clientWidth+10)/12}
+ };
+ grip.onpointermove=e=>{
+   if(!drag)return;
+   const dx=Math.round((e.clientX-drag.x)/drag.unit);
+   resize(id,grid.clientWidth<650?null:drag.w+dx,drag.h+Math.round((e.pageY-drag.y)/40))
+ };
+ grip.onlostpointercapture=()=>{drag=null;save()};
+ grip.onkeydown=e=>{
+   const dir={ArrowLeft:'narrow',ArrowRight:'wide',ArrowUp:'short',ArrowDown:'tall'}[e.key];
+   if(dir){e.preventDefault();bar.querySelector('[data-step='+dir+']').click()}
+ };
+ card.prepend(bar);card.append(grip)
+}
+function visibility(id,card,visible){
+ if(card.hidden===!visible)return;
+ card.hidden=!visible;
+ if(id==='cameraWidget'){
+   if(visible)show(+menu.value);
+   else{player.removeAttribute('srcdoc');player.removeAttribute('src')}
+ }
+ if(id==='mapWidget'&&visible)requestAnimationFrame(()=>{map?.resize();filterList()})
+}
+function render(){
+ grid.dataset.layout='custom';custom=true;
+ grid.classList.toggle('editing',editing);
+ tools.hidden=!editing;edit.hidden=editing;mine.hidden=!exists||editing;
+ mine.setAttribute('aria-pressed','true');
+ document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed','false'));
+ state.forEach(x=>{if(!cards.has(x.id))makeNote(x)});
+ for(const [id,card] of cards){
+   const x=item(id);visibility(id,card,!!x);
+   if(!x)continue;
+   const pos=state.indexOf(x);card.style.setProperty('--pos',pos);
+   card.querySelector('.earlier').disabled=pos===0;
+   card.querySelector('.later').disabled=pos===state.length-1;
+   size(x)
+ }
+ pick.replaceChildren();
+ for(const id of Object.keys(names))if(!item(id))pick.add(new Option(names[id],id));
+ pick.add(new Option('Notes','note'));
+ el('emptyWidgets').hidden=!!state.length||editing;
+}
+function commit(){save();render()}
+window.addEventListener('restorecamera',()=>{
+ if(custom&&!item('cameraWidget')){state.push({id:'cameraWidget',w:6,h:13});commit()}
+})
+for(const [id,card] of cards)controls(card,id);
+edit.onclick=()=>{if(!custom)seed();editing=true;commit()};
+mine.onclick=()=>{editing=false;commit()};
+el('finishWidgets').onclick=()=>{editing=false;commit()};
+el('startWidgets').onclick=edit.onclick;
+el('addWidget').onclick=()=>{
+ const type=pick.value,id=type==='note'?'note-'+Date.now():type;
+ if(item(id))return;
+ state.push({id,w:type==='note'?4:6,h:type==='note'?6:13});
+ commit();const card=cards.get(id);
+ card.scrollIntoView({block:'nearest'});if(type==='note')card.querySelector('input').focus()
+};
+document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
+ custom=editing=false;grid.classList.remove('editing');tools.hidden=true;edit.hidden=false;mine.hidden=!exists;mine.setAttribute('aria-pressed','false');el('emptyWidgets').hidden=true;
+ for(const [id,card] of cards)visibility(id,card,Object.hasOwn(names,id))
+}));
+new ResizeObserver(refreshSizes).observe(grid);
+mine.hidden=!exists;
+try{if(exists&&localStorage.homepageLayout==='custom')render()}catch{}
 })();
 </script></html>
