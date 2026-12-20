@@ -4,3 +4,4 @@ tempest-data.js*
 .env*
 node_modules/
 *.log
+/OklaHomepage.exe
