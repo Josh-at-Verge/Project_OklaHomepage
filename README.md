@@ -2,7 +2,13 @@
 
 A local browser start page with Oklahoma traffic and weather cameras, ZIP-aware weather, a two-hour radar loop, and a combined alert ticker.
 
-## Run locally
+## Windows standalone app
+
+[Build, install and manage OklaHomepage.exe](windows/README.md) on Windows x64. The executable includes its own server and opens http://127.0.0.1:48778/ in your browser. Right-click the sun and cloud tray icon to reopen the page, enable quiet startup at login, or exit. No console window is required.
+
+For unattended startup at boot, follow the [Windows service instructions](windows/README.md#install-as-a-windows-service). Use one mode at a time. This repository contains source code. Generated builds include provider links and stay local.
+
+## Run locally from source
 
 Install [Node.js](https://nodejs.org/) 22 or newer. Windows uses the included tar utility. On macOS or Linux install unzip if needed.
 
