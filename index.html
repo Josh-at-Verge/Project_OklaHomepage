@@ -359,7 +359,7 @@ dialog header p{margin:3px 0 0;font-size:13px}
 </style>
 <dialog id="atlas" aria-labelledby="mapTitle">
 <header><div><h2 id="mapTitle">Camera map</h2><p>Select a camera to watch · Click a blue group to zoom in</p></div><span id="mapError" hidden>Map unavailable</span><div id="views" role="group" aria-label="Map style"><button title="Follow the page theme">Auto</button><button>Bright</button><button>Dark</button><button title="Tilt and zoom to the selected camera">3D</button></div><button id="dismiss" aria-label="Close map">×</button></header>
-<div id="layout"><div id="directory"><select class="camType" aria-label="Camera type" id="mapType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><div id="roadControls"><button id="flowBtn" aria-pressed="true">Traffic flow</button><div id="roadStatus"></div>
+<div id="layout"><div id="directory"><select class="camType" aria-label="Camera type" id="mapType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><div id="roadControls"><div id="cameraWx"><button id="cameraRadar" aria-pressed="true">Radar</button><label>Opacity<input type="range" id="cameraAlpha" aria-label="Radar opacity" min="10" max="100" value="65" step="5"></label><span id="cameraScan" role="status"></span></div><button id="flowBtn" aria-pressed="true">Traffic flow</button><div id="roadStatus"></div>
 <a href="https://oktraffic.org/#/map" target="_blank" rel="noopener">Incidents and signs on OKTraffic ↗</a> · <a href="https://kfor.com/kfor-weather-camera-network/" target="_blank" rel="noopener">KFOR cameras ↗</a>
 <details><summary>Road speed colors</summary><p>Add a TomTom Traffic API key for road-by-road flow. Stored locally.</p><input type="password" id="keyFlow" autocomplete="off" aria-label="TomTom API key" placeholder="TomTom API key"><button id="applyFlow">Apply</button> <a href="https://developer.tomtom.com/" target="_blank" rel="noopener">Get a key ↗</a></details></div>
 <input id="find" type="search" placeholder="Find a camera or station" aria-label="Find a camera or station"><div id="list"></div></div><div id="map" aria-label="Oklahoma camera locations"></div></div>
@@ -1218,4 +1218,84 @@ placeControls()
 
 
 
-<style>.hero #skyArt{position:absolute;top:0;bottom:auto;right:0;width:auto;aspect-ratio:620/120;max-width:100%;height:100%;opacity:1;pointer-events:none}.hero #skyArt circle,.hero #skyArt path[stroke]{transform:none}.hero #town{color:#ffe1ae!important}.hero #date{color:#eef4f5}@media(max-width:800px){.hero #skyArt{height:105px}}@media(max-width:520px){.hero #skyArt{width:65%;mask-image:linear-gradient(to right,transparent,#000 38%)}}</style><script>document.querySelector('a[href="CREDITS.md"]').href=URL.createObjectURL(new Blob(["# Sources and credits\n\nProject Homepage is independent of the following providers. Their services and media remain subject to their own terms. The repository contains integration code and a manually prepared camera location index. It does not redistribute footage.\n\n## Weather, radar and location\n\n- [Oklahoma Mesonet](https://www.mesonet.org/) (University of Oklahoma and Oklahoma State University) provides station metadata and local observations. The [Mesonet widget](https://www.mesonet.org/more/widgets) inspired the observation card.\n- [NOAA National Weather Service](https://www.weather.gov/documentation/services-web-api) provides forecasts, observations, time zones and alerts through api.weather.gov. [NWS Radar](https://radar.weather.gov/) and [NOAA NCEP OpenGeo](https://opengeo.ncep.noaa.gov/) supply base reflectivity scans.\n- [GeoNames](https://www.geonames.org/) provides the [US postal code dataset](https://download.geonames.org/export/zip/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The embedded index uses ZIP, city, state and coordinates arranged by ZIP.\n\n## Cameras and traffic\n\n- [KFOR News 4](https://kfor.com/kfor-weather-camera-network/) and Nexstar provide weather cameras through Videstra.\n- [KWTV News 9](https://www.news9.com/skycam-network) and [KOTV News On 6](https://www.newson6.com/skycam-network) share Griffin Media skycams through WMVision / WeatherMetrics. Shared cameras appear once.\n- [Oklahoma Department of Transportation and OKTraffic](https://oktraffic.org/#/map) provide traffic camera locations and directional video. [HBE Systems](https://hbesystems.com/) operates the site technology. [OKTraffic terms](https://oktraffic.org/#/static/terms) apply. Camera imagery is for transportation use only unless otherwise approved.\n- [TomTom Traffic](https://developer.tomtom.com/traffic-api/documentation/tomtom-maps/traffic-flow/raster-flow-tiles) provides optional speed tiles using the viewer's API key.\n\n## Maps, playback and search\n\n- [OpenFreeMap](https://openfreemap.org/) serves Bright, Dark and Liberty styles with [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). OpenStreetMap data is under the Open Database License.\n- [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) renders maps and 3D buildings. [hls.js](https://github.com/video-dev/hls.js) plays HLS video. The page includes pinned assets from [jsDelivr](https://www.jsdelivr.com/) with their upstream license notices.\n- [Google Search](https://www.google.com/) receives searches submitted through the banner.\n"],{type:'text/plain;charset=utf-8'}))</script></html>
+<style>.hero #skyArt{position:absolute;top:0;bottom:auto;right:0;width:auto;aspect-ratio:620/120;max-width:100%;height:100%;opacity:1;pointer-events:none}.hero #skyArt circle,.hero #skyArt path[stroke]{transform:none}.hero #town{color:#ffe1ae!important}.hero #date{color:#eef4f5}@media(max-width:800px){.hero #skyArt{height:105px}}@media(max-width:520px){.hero #skyArt{width:65%;mask-image:linear-gradient(to right,transparent,#000 38%)}}</style><script>document.querySelector('a[href="CREDITS.md"]').href=URL.createObjectURL(new Blob(["# Sources and credits\n\nProject Homepage is independent of the following providers. Their services and media remain subject to their own terms. The repository contains integration code and a manually prepared camera location index. It does not redistribute footage.\n\n## Weather, radar and location\n\n- [Oklahoma Mesonet](https://www.mesonet.org/) (University of Oklahoma and Oklahoma State University) provides station metadata and local observations. The [Mesonet widget](https://www.mesonet.org/more/widgets) inspired the observation card.\n- [NOAA National Weather Service](https://www.weather.gov/documentation/services-web-api) provides forecasts, observations, time zones and alerts through api.weather.gov. [NWS Radar](https://radar.weather.gov/) and [NOAA NCEP OpenGeo](https://opengeo.ncep.noaa.gov/) supply base reflectivity scans.\n- [GeoNames](https://www.geonames.org/) provides the [US postal code dataset](https://download.geonames.org/export/zip/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The embedded index uses ZIP, city, state and coordinates arranged by ZIP.\n\n## Cameras and traffic\n\n- [KFOR News 4](https://kfor.com/kfor-weather-camera-network/) and Nexstar provide weather cameras through Videstra.\n- [KWTV News 9](https://www.news9.com/skycam-network) and [KOTV News On 6](https://www.newson6.com/skycam-network) share Griffin Media skycams through WMVision / WeatherMetrics. Shared cameras appear once.\n- [Oklahoma Department of Transportation and OKTraffic](https://oktraffic.org/#/map) provide traffic camera locations and directional video. [HBE Systems](https://hbesystems.com/) operates the site technology. [OKTraffic terms](https://oktraffic.org/#/static/terms) apply. Camera imagery is for transportation use only unless otherwise approved.\n- [TomTom Traffic](https://developer.tomtom.com/traffic-api/documentation/tomtom-maps/traffic-flow/raster-flow-tiles) provides optional speed tiles using the viewer's API key.\n\n## Maps, playback and search\n\n- [OpenFreeMap](https://openfreemap.org/) serves Bright, Dark and Liberty styles with [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). OpenStreetMap data is under the Open Database License.\n- [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) renders maps and 3D buildings. [hls.js](https://github.com/video-dev/hls.js) plays HLS video. The page includes pinned assets from [jsDelivr](https://www.jsdelivr.com/) with their upstream license notices.\n- [Google Search](https://www.google.com/) receives searches submitted through the banner.\n"],{type:'text/plain;charset=utf-8'}))</script><style>
+#cameraWx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;margin-bottom:6px}
+#cameraWx button{height:32px;width:auto;padding:0 13px;font:600 14px system-ui;border-radius:18px}
+#cameraWx button[aria-pressed=true]{background:#145c51;color:white}
+[data-night] #cameraWx button[aria-pressed=true]{background:#bee9d6;color:#123e39}
+#cameraWx label{display:flex;align-items:center;gap:6px;font-size:12px;flex:1}
+#cameraWx input{padding:0;min-width:50px;width:100%;accent-color:#369b83}
+#cameraWx span{font-size:12px;flex-basis:100%}
+#cameraWx [hidden]{display:none}
+</style>
+<script>
+(()=>{
+const btn=el('cameraRadar'),status=el('cameraScan'),opacity=el('cameraAlpha');
+const source='camera-reflectivity',layer='camera-radar';
+const service='https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows?service=WMS';
+let on=true,bound=false,scan='',pending,failed=false,ready=false;
+try{
+  on=localStorage.cameraRadar!=='off';
+  const value=Number(localStorage.cameraAlpha);
+  if(value>=10&&value<=100)opacity.value=value
+}catch{}
+function label(){
+  btn.setAttribute('aria-pressed',String(on));
+  btn.textContent=on?'✓ Radar':'Radar';
+  status.hidden=opacity.parentElement.hidden=!on;
+  const time=scan?new Date(scan).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:zone,timeZoneName:'short'}):'';
+  status.textContent=failed?'NWS radar unavailable · Retrying':!scan?'Checking NWS radar…':
+    (Date.now()-Date.parse(scan)>1200000?'Delayed · ':'')+'NWS radar · '+time
+}
+function clear(){
+  if(!ready)return;
+  if(map.getLayer(layer))map.removeLayer(layer);
+  if(map.getSource(source))map.removeSource(source)
+}
+function draw(){
+  if(!ready||!on||!atlas.open||!scan||map.getSource(source))return;
+  const tile=service+'&request=GetMap&version=1.1.1&layers=conus_bref_qcd&styles=&format=image/png&transparent=true&srs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&time='+encodeURIComponent(scan);
+  map.addSource(source,{type:'raster',tiles:[tile],tileSize:512,maxzoom:10,bounds:[-130,20,-60,55],attribution:'NOAA / NWS radar'});
+  const before=map.getLayer('roadSpeeds')?'roadSpeeds':map.getStyle().layers.find(l=>l.type==='symbol')?.id;
+  map.addLayer({id:layer,type:'raster',source,paint:{'raster-opacity':opacity.value/100,'raster-fade-duration':0}},before)
+}
+async function update(){
+  if(!map||!atlas.open||!on||document.hidden||pending)return;
+  const controller=pending=new AbortController();
+  try{
+    const r=await fetch(service+'&request=GetCapabilities',{cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});
+    if(!r.ok)throw Error();
+    const xml=new DOMParser().parseFromString(await r.text(),'application/xml');
+    const times=xml.querySelector('Dimension[name="time"]').textContent.trim().split(',').map(t=>Date.parse(t)).filter(Number.isFinite);
+    const latest=new Date(Math.max(...times)).toISOString();
+    if(pending!==controller)return;
+    if(latest!==scan||failed)clear();
+    scan=latest;failed=false;draw()
+  }catch{if(pending===controller){failed=true;clear()}}
+  finally{if(pending===controller){pending=null;label()}}
+}
+function stop(){pending?.abort();pending=null;clear();scan='';failed=false;label()}
+btn.onclick=()=>{on=!on;try{localStorage.cameraRadar=on?'on':'off'}catch{}label();if(on)update();else stop()};
+opacity.oninput=()=>{
+  if(ready&&map.getLayer(layer))map.setPaintProperty(layer,'raster-opacity',opacity.value/100);
+  try{localStorage.cameraAlpha=opacity.value}catch{}
+};
+const open=el('openMap').onclick;
+el('openMap').onclick=()=>{
+  open();
+  if(!map)return;
+  if(!bound){
+    bound=true;ready=map.isStyleLoaded();
+    map.on('style.load',()=>{ready=true;draw()});
+    map.on('idle',()=>{if(!ready){ready=true;draw()}});
+    map.on('error',e=>{if(e.sourceId===source&&on&&atlas.open){failed=true;label()}});
+  }
+  label();update()
+};
+atlas.addEventListener('close',stop);
+document.addEventListener('visibilitychange',update);
+setInterval(update,120000);
+label()
+})();
+</script>
+</html>
