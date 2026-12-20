@@ -1,5 +1,27 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>
+const systemTheme=matchMedia('(prefers-color-scheme: dark)');
+function savedTheme(){
+  try{const value=localStorage.getItem('homepageTheme');if(value==='Dark'||value==='Light')return value}catch{}
+  return 'Auto'
+}
+function applyTheme(choice){
+  const dark=choice==='Dark'||(choice==='Auto'&&systemTheme.matches);
+  document.documentElement.toggleAttribute('data-night',dark);
+}
+applyTheme(savedTheme());
+</script>
+<style>
+html{color-scheme:light}
+html[data-night]{color-scheme:dark;background:#101b1b}
+html[data-night] body{background:#101b1b;color:#e1eee9}
+html[data-night] .hero form{background:#233837;color-scheme:dark}
+html[data-night] .hero input{color:#effff8}
+html[data-night] .hero input::placeholder{color:#bdd1ce}
+html[data-night] #zipForm input{color:inherit}
+</style>
 <title>Project Homepage · Yukon</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff2eb;color:#173d36;font:16px system-ui}main{max-width:1150px;margin:auto;padding:3vh 24px}header,footer,.row,nav,form{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:0 0 22px}strong{letter-spacing:-.6px;font-size:19px}b,small{font-size:11px;letter-spacing:1.6px;text-transform:uppercase}a{color:inherit;text-underline-offset:4px;font-size:14px}nav{gap:22px}.hero{background:#123e39;color:white;position:relative;isolation:isolate;border-radius:24px;overflow:hidden;padding:26px 34px;display:flex;align-items:center;gap:6%}svg{position:absolute;inset:auto 0 0 auto;z-index:-1;height:100%}time{display:block;font-size:clamp(42px,5vw,68px);font-weight:500;letter-spacing:-3px;line-height:1.22;white-space:nowrap}#date{color:#cae4d8;font-size:14px}form{flex:1;max-width:455px;border-radius:32px;background:white;padding:6px 6px 6px 21px}input,button,select{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer}input{width:100%;min-width:0;color:#143932;cursor:text}button{border-radius:50%;background:#dfeddf;width:40px;height:40px;flex:none;font-size:21px;color:#143932}button:hover{background:#fac478}.grid{display:grid;grid-template-columns:1fr 281px;gap:20px;margin:22px 0}section{background:white;border-radius:21px;padding:22px;min-width:0;border:1px solid #dde4dc}.row{margin-bottom:17px}select{font-size:21px;font-weight:600;max-width:65%;letter-spacing:-.6px}b{background:#e7f1e9;padding:6px 10px;border-radius:7px}iframe{display:block;border:0;margin:auto}#player{width:100%;aspect-ratio:16/9;background:#112927;border-radius:12px}footer{margin-top:15px}#weather{width:235px;height:447px}aside{display:flex;gap:7px}aside button{width:34px;height:34px}small{color:#59716b;letter-spacing:1px}h2{margin:0;font-size:21px;letter-spacing:-.6px}
@@ -336,29 +358,34 @@ dialog header p{margin:3px 0 0;font-size:13px}
 @media(max-width:690px){#layout{grid-template-columns:1fr;grid-template-rows:1fr 32%}#directory{grid-row:2;padding-top:8px}nav{width:100%}#theme{margin-left:auto}aside{gap:4px}#openMap{padding:0 8px}.row{gap:4px}#cams{font-size:15px}}
 </style>
 <dialog id="atlas" aria-labelledby="mapTitle">
-<header><div><h2 id="mapTitle">Camera map</h2><p>Select a camera to watch · Click a blue group to zoom in</p></div><span id="mapError" hidden>Map unavailable</span><div id="views" role="group" aria-label="Map style"><button>Bright</button><button>Dark</button><button title="Tilt and zoom to the selected camera">3D</button></div><button id="dismiss" aria-label="Close map">×</button></header>
+<header><div><h2 id="mapTitle">Camera map</h2><p>Select a camera to watch · Click a blue group to zoom in</p></div><span id="mapError" hidden>Map unavailable</span><div id="views" role="group" aria-label="Map style"><button title="Follow the page theme">Auto</button><button>Bright</button><button>Dark</button><button title="Tilt and zoom to the selected camera">3D</button></div><button id="dismiss" aria-label="Close map">×</button></header>
 <div id="layout"><div id="directory"><select class="camType" aria-label="Camera type" id="mapType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><div id="roadControls"><button id="flowBtn" aria-pressed="true">Traffic flow</button><div id="roadStatus"></div>
 <a href="https://oktraffic.org/#/map" target="_blank" rel="noopener">Incidents and signs on OKTraffic ↗</a> · <a href="https://kfor.com/kfor-weather-camera-network/" target="_blank" rel="noopener">KFOR cameras ↗</a>
 <details><summary>Road speed colors</summary><p>Add a TomTom Traffic API key for road-by-road flow. Stored locally.</p><input type="password" id="keyFlow" autocomplete="off" aria-label="TomTom API key" placeholder="TomTom API key"><button id="applyFlow">Apply</button> <a href="https://developer.tomtom.com/" target="_blank" rel="noopener">Get a key ↗</a></details></div>
 <input id="find" type="search" placeholder="Find a camera or station" aria-label="Find a camera or station"><div id="list"></div></div><div id="map" aria-label="Oklahoma camera locations"></div></div>
 </dialog>
 <script>
-const mode=el('theme'),systemTheme=matchMedia('(prefers-color-scheme: dark)');
-try{mode.value=localStorage.getItem('homepageTheme')||'Auto'}catch{}
+const mode=el('theme');
 let map,tiles,markers=[],lines=[];
+mode.value=savedTheme();
 function theme(){
-const night=mode.value==='Dark'||(mode.value==='Auto'&&systemTheme.matches);
-document.documentElement.toggleAttribute('data-night',night);
-} mode.onchange=()=>{theme();try{localStorage.setItem('homepageTheme',mode.value)}catch{}};
-systemTheme.addEventListener('change',theme);theme();
+  applyTheme(mode.value);
+  mode.title='Auto follows your system theme (currently '+(systemTheme.matches?'dark':'light')+')';
+}
+mode.onchange=()=>{theme();try{localStorage.setItem('homepageTheme',mode.value)}catch{}};
+systemTheme.addEventListener('change',theme);
+window.addEventListener('pageshow',theme);
+theme();
 const points=[[35.61,-97.59],[35.533,-97.955],[35.537,-97.483],[35.258,-97.498],[35.566,-97.51],[35.138,-97.658],[35.53,-97.578],[35.455,-97.601],[35.052,-97.936],[35.469,-97.52],[35.877,-97.424],[35.387,-97.57],[35.475,-97.516],[35.482,-97.524],[35.527,-97.54],[36.154,-95.992],[36.095,-95.854],[36.121,-95.988],[36.081,-96.008],[36.748,-95.98],[36.06,-95.851],[36.277,-95.846],[36.189,-95.895],[36.022,-95.968]];
 points.push(...roads.map(p=>p[2][0].slice(2)));const atlas=el('atlas'),find=el('find');
 function choose(i){atlas.close();if(!el("wall").hidden)window.leaveGrid(i);else show(i);menu.focus()}
-const views=['bright','dark','liberty'],viewButtons=[...document.querySelectorAll('#views button')];
-let view=document.documentElement.hasAttribute('data-night')?'dark':'bright';
-try{let saved=localStorage.getItem('mapView');if(views.includes(saved))view=saved}catch{}
+const views=['auto','bright','dark','liberty'],viewButtons=[...document.querySelectorAll('#views button')];
+let mapChoice='auto';
+try{const saved=localStorage.getItem('mapView');if(views.includes(saved))mapChoice=saved}catch{}
+const resolvedView=()=>mapChoice==='auto'?(document.documentElement.hasAttribute('data-night')?'dark':'bright'):mapChoice;
+let view=resolvedView();
 const ll=p=>[p[1],p[0]],styleURL=()=> 'https://tiles.openfreemap.org/styles/'+view;
-function markView(){viewButtons.forEach((b,i)=>b.setAttribute('aria-pressed',views[i]===view))}
+function markView(){viewButtons.forEach((b,i)=>b.setAttribute('aria-pressed',views[i]===mapChoice))}
 function fit(ids){
 if(!map||!ids.length)return;
 if(view==='liberty'){
@@ -379,12 +406,20 @@ if(markers[i])markers[i].getElement().hidden=!ok;if(ok)ids.push(i)
 });
 visibleCameras=ids;fit(find.value.trim()?ids:[...order.slice(0,6),+menu.value]);arrange()
 }
+function syncMapTheme(){
+  const next=resolvedView();
+  if(next===view)return;
+  const changePitch=view==='liberty'||next==='liberty';
+  view=next;
+  if(!map)return;
+  map.setStyle(styleURL(),{diff:false});
+  if(changePitch)filterList()
+}
+new MutationObserver(syncMapTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-night']});
 viewButtons.forEach((btn,i)=>btn.onclick=()=>{
-if(!map)return;
-const changePitch=view==='liberty'||views[i]==='liberty';
-view=views[i];markView();try{localStorage.setItem('mapView',view)}catch{}
-map.setStyle(styleURL(),{diff:false});
-if(changePitch)filterList()
+  mapChoice=views[i];markView();
+  try{localStorage.setItem('mapView',mapChoice)}catch{}
+  syncMapTheme()
 });
 let visibleCameras=[];
 const groups=new Map();
