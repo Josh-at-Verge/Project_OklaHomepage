@@ -568,12 +568,40 @@ const stamp=element('time','Observed '+date.toLocaleString('en-US',{timeZone:zon
 if(Date.now()-date>7200000)stamp.prepend('Delayed · ');
 nowBox.replaceChildren(site,row,list,stamp)
 }
+let homeReading=null;
+function hasHomeWeather(){
+  return homeReading?.zip===activeZip && Number.isFinite(homeReading.temp) &&
+    Date.now()-homeReading.time<900000 && homeReading.time<=Date.now()+60000;
+}
+function syncHomeSource(){
+  const option=provider.querySelector('option[value="tempest"]');
+  if(hasHomeWeather()&&!option)provider.append(new Option('Tempest','tempest'));
+  if(!hasHomeWeather())option?.remove();
+}
+function preferredSource(ok){
+  let saved;
+  try{saved=localStorage.getItem('wx-'+activeZip)}catch{}
+  if(saved==='tempest'&&hasHomeWeather())return 'tempest';
+  return ok&&saved!=='nws'?'meso':'nws';
+}
+function displayHomeWeather(){
+  const o=homeReading;
+  displayNow({...o,id:'Tempest',name:'Home',extra:['Rain today',showNum(o.rain,' in',2)]},false,null);
+  const link=nowBox.querySelector('a');
+  link.href='https://tempestwx.com/';
+}
+function acceptStation(reading){
+  const previous=provider.value;
+  homeReading=reading;
+  syncHomeSource();
+  const choice=preferredSource(zips[activeZip][3]==='OK');
+  if(previous!==choice){provider.value=choice;loadWx()}
+  else if(choice==='tempest')displayHomeWeather();
+}
 function updateWeather(ok){
 provider.options[0].disabled=!ok;
-let preferred;
-try{preferred=localStorage.getItem('wx-'+activeZip)}catch{}
-provider.value=ok&&preferred!=='nws'?'meso':'nws';
-provider.title=ok?'Choose a source for '+activeZip:'Mesonet covers Oklahoma. Using Weather.gov for '+activeZip;
+syncHomeSource();provider.value=preferredSource(ok);
+provider.title=ok?'Choose a source for '+activeZip:'Mesonet covers Oklahoma. Other local sources for '+activeZip;
 loadWx()
 }
 function loadWx(silent=false){
@@ -584,6 +612,11 @@ if(!silent){nowBox.textContent='Loading observations…';}
 const info=nws('https://api.weather.gov/points/'+alertPoint).then(p=>{
 if(seq===weatherSeq&&p.timeZone){zone=p.timeZone;tick()}return p
 });
+if(provider.value==='tempest'&&hasHomeWeather()){
+  displayHomeWeather();
+  info.then(readNws).then(o=>{if(seq===weatherSeq)updateSky(o)}).catch(()=>{});
+  return;
+}
 const conditions=meso?readMeso(station[0]):info.then(readNws);
 conditions.then(o=>{if(seq===weatherSeq)displayNow(o,meso,station)}).catch(()=>{
 if(seq===weatherSeq)nowBox.textContent=meso?'Mesonet observations unavailable. Try Weather.gov.':'Local observations unavailable.'
@@ -591,7 +624,7 @@ if(seq===weatherSeq)nowBox.textContent=meso?'Mesonet observations unavailable. T
 (meso?info.then(readNws):conditions).then(o=>{if(seq===weatherSeq)updateSky(o)}).catch(()=>{if(seq===weatherSeq)updateSky()});
 }
 provider.onchange=()=>{try{localStorage.setItem('wx-'+activeZip,provider.value)}catch{}loadWx()};
-function refreshWeather(){if(!document.hidden&&Date.now()-lastWeather>=300000)loadWx(true)}
+function refreshWeather(){if(homeReading&&!hasHomeWeather())acceptStation(null);if(!document.hidden&&Date.now()-lastWeather>=300000)loadWx(true)}
 setInterval(refreshWeather,60000);document.addEventListener('visibilitychange',refreshWeather);
 
 function applyZip(zip,kind,reason=''){
@@ -1037,10 +1070,10 @@ viewButtons.forEach(b=>b.addEventListener('click',()=>{loaded=false},true));
 renderRoads()
 };
 atlas.addEventListener('close',()=>pop?.remove());
-window.receiveTraffic=packet=>{saved=packet;publish();renderRoads()};
+window.receiveTraffic=packet=>{acceptStation(packet.tempest);saved=packet;publish();renderRoads()};
 function readTraffic(){
 const s=document.createElement('script');s.src='./traffic-data.js?v='+Date.now();
-s.onerror=()=>{s.remove();publish();renderRoads()};s.onload=()=>s.remove();document.body.append(s)
+s.onerror=()=>{s.remove();acceptStation(null);publish();renderRoads()};s.onload=()=>s.remove();document.body.append(s)
 }
 window.addEventListener('zipchange',()=>{publish();renderRoads()});
 setTimeout(()=>{if(!fresh('events')||!fresh('signDetail'))readTraffic()},6000);setInterval(()=>{if(!document.hidden)readTraffic()},60000);

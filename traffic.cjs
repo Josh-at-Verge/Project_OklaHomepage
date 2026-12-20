@@ -16,6 +16,9 @@ data.filter(x=>x.device?.address&&x.dmsStatus).map(x=>{const a=x.device.address;
 state[k]={at:Date.now(),rows:rows.filter(valid)}
 }
 async function refresh(){
+state.tempest=null;
+try {state.tempest=await require('./tempest.cjs').readStation()}
+catch {console.warn('Tempest unavailable. Check station settings and observation age.')}
 const results=await Promise.allSettled(Object.keys(paths).map(pull));
 for(const r of results)if(r.status==='rejected')console.error(r.reason.message);
 if(!Object.keys(state).length)return;
