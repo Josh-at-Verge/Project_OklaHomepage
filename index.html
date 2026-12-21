@@ -37,8 +37,8 @@ html[data-night] #zipForm input{color:inherit}
 <button data-preset="columns" aria-pressed="true"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h5v16H1z M8 1h7v16H8z M17 1h6v16h-6z"/></svg>Columns</button>
 <button data-preset="camera" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h15v9H1z M18 1h5v9h-5z M1 12h22v5H1z"/></svg>Cameras first</button>
 <button data-preset="map" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h6v16H1z M9 1h14v9H9z M9 12h14v5H9z"/></svg>Map first</button>
-<button id="myWidgets" hidden aria-pressed="false">My layout</button><button id="editWidgets">Edit layout</button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div>
-<div id="widgetTools" hidden><select id="addChoice" aria-label="Widget to add"></select><button id="addWidget">+ Add widget</button><span id="widgetHelp" role="status">Drag a corner to resize. Use arrows to reorder. Changes save automatically.</span><button id="finishWidgets">Done</button></div><div id="emptyWidgets" hidden><button id="startWidgets">Add your first widget</button></div><div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
+<button id="myWidgets" hidden aria-pressed="false">My layout</button><button id="addMenu" aria-controls="widgetTools" aria-expanded="false">+ Add widget</button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div>
+<div id="widgetTools" hidden><select id="addChoice" aria-label="Widget to add"></select><button id="addWidget">Add</button><span>Drag an edge to move a widget or the lower-right corner to resize it.</span></div><div id="emptyWidgets" hidden><button id="startWidgets">Add your first widget</button></div><div role="status" id="widgetMessage"></div><div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
 <header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
 <div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
 <iframe id="player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
@@ -1563,207 +1563,274 @@ document.addEventListener('fullscreenchange',sync);
 sync();
 })();
 </script><style>
-#presets [hidden],#dashboard>section[hidden],#widgetTools[hidden],.wallMode #widgetTools,.wallMode #emptyWidgets,#emptyWidgets[hidden]{display:none!important}
-#presets #editWidgets,#widgetTools button,.widgetBar button,#emptyWidgets button{border-radius:8px;width:auto;padding:0 10px;height:32px;font:600 13px system-ui}
-#presets #editWidgets,#widgetTools #finishWidgets,#emptyWidgets button{background:#156353;color:white}
-#widgetTools:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:9px;padding:9px;border:1px solid #859e9566;border-radius:12px;background:#8ea89e15}
-#widgetTools select{max-width:100%;font:600 14px system-ui;background:#829b9020;color:inherit;border-radius:8px;height:32px;padding:0 9px}
-#widgetHelp{font-size:13px;margin-right:auto}
+#presets [hidden],#dashboard>section[hidden],.wallMode #widgetTools,.wallMode #emptyWidgets,#emptyWidgets[hidden],#widgetTools[hidden]{display:none!important}
+#presets #addMenu,#emptyWidgets button,#widgetTools button{background:#156353;color:white;border-radius:9px;width:auto;padding:0 12px;height:32px;font:600 13px system-ui}
+#widgetTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0 0;font-size:13px}
+#widgetTools select{font:600 14px system-ui;color:inherit;background:#829b9025;border-radius:8px;height:32px;padding:0 9px}
 #emptyWidgets{text-align:center;padding:36px 10px}
-#dashboard[data-layout=custom]{grid-template: none / repeat(12,minmax(0,1fr));grid-auto-rows:var(--unit);grid-auto-flow:row;align-content:start;align-items:stretch;gap:10px;--unit:30px}
-#dashboard[data-layout=custom]>section{display:flex;flex-direction:column;position:relative;min-height:0!important;min-width:0;grid-area:auto;grid-column:span var(--span);grid-row:span var(--rows);order:var(--pos);overflow:auto}
+#dashboard{position:relative}
+body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;height:var(--extent)}
+#dashboard>section{position:relative;isolation:isolate}
+#dashboard[data-layout=custom]>section{display:flex;flex-direction:column;position:absolute;left:var(--left);top:var(--top);width:var(--width);height:var(--height);min-height:0!important;min-width:0;overflow:auto;grid-area:auto}
 #dashboard[data-layout=custom] #cameraWidget #player{flex:1;height:0;min-height:145px;aspect-ratio:auto}
 #dashboard[data-layout=custom] #mapSlot{min-height:154px}
 #dashboard[data-layout=custom] #miniMap{flex:1 0 130px;min-height:130px}
 #dashboard[data-layout=custom] #wx>*:not(#miniMap){flex:none}
 #dashboard[data-layout=custom] .noteWidget input{font-weight:650;font-size:18px;color:inherit;padding:4px}
 .noteWidget textarea{width:100%;resize:none;color:inherit;background:transparent;font:inherit;line-height:1.55;flex:1;border:none;border-top:1px solid #829b9040;padding:10px 4px;margin-top:6px}
-.widgetBar,.resizeGrip{display:none}
-.editing>section{outline:2px dashed #5f9e93;outline-offset:-2px}
-.editing .widgetBar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;flex:none;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid #829b9040;font-size:12px}
-.widgetBar button{padding:0 7px;height:28px;min-width:28px}
-.widgetBar button:disabled{opacity:.4;cursor:default}
-.widgetBar .removeWidget{margin-left:auto;color:#a52e26;background:#ffe3dc}
-.widgetBar output{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
-.editing .resizeGrip{display:block;position:absolute;right:0;bottom:0;z-index:5;touch-action:none;cursor:nwse-resize;border-radius:12px 0 0 0;width:30px;height:30px;background:#155e52;color:white;font-size:19px}
-.editing>section{padding-bottom:32px}
-.editing iframe{pointer-events:none}
-.editing .widgetBar{position:sticky;top:0;background:inherit;z-index:6}
 #dashboard:not([data-layout=custom]) .noteWidget{display:none}
+.widgetEdge,.widgetCorner,.widgetRemove{position:absolute;z-index:20;touch-action:none;user-select:none;border:0;padding:0;margin:0;min-width:0;min-height:0}
+#dashboard .widgetEdge{cursor:grab;background:transparent;border-radius:5px}
+.widgetEdge.top,.widgetEdge.bottom{left:0;width:100%;height:9px}
+.widgetEdge.top{top:0}
+.widgetEdge.bottom{bottom:0}
+.widgetEdge.left,.widgetEdge.right{top:8px;width:9px;height:calc(100% - 16px)}
+.widgetEdge.left{left:0}
+.widgetEdge.right{right:0}
+.widgetEdge.top:after{content:'';display:block;height:4px;width:38px;margin:auto;background:#77988e88;border-radius:5px}
+#dashboard>section:has(.widgetEdge:hover,.widgetCorner:hover,.widgetEdge:focus-visible),#dashboard>section.moving{outline:2px solid #339b87;outline-offset:-2px}
+#dashboard .widgetEdge:hover:after{background:#309e85}
+#dashboard .widgetRemove,#dashboard .widgetCorner{opacity:0;transition:opacity .12s;background:#176755;color:white;width:26px;height:26px;font-size:17px;line-height:1;border-radius:9px;z-index:21}
+#dashboard .widgetRemove{right:3px;top:2px;background:#8b3934;cursor:pointer;pointer-events:none}
+#dashboard .widgetCorner{bottom:0;right:0;cursor:nwse-resize;border-radius:12px 0 0 0}
+#dashboard section:has(.widgetEdge:hover) .widgetRemove,#dashboard .widgetRemove:hover,#dashboard .widgetRemove:focus-visible,#dashboard section:hover .widgetCorner,#dashboard .widgetCorner:focus-visible{opacity:1;pointer-events:auto}
+#dashboard .widgetRemove{top:0;right:0;transform:translateY(-1px)}
+#dashboard section:hover .widgetRemove{opacity:1;pointer-events:auto}
+#dashboard section header,#dashboard #wx>.row{padding-right:24px}
+#dashboard .noteWidget input{padding-right:25px!important}
+#dashboard>section.moving{z-index:50;box-shadow:0 12px 30px #102f3838;cursor:grabbing}
+#dashboard.dragging,#dashboard.dragging *{user-select:none;cursor:grabbing}
+#dashboard.dragging iframe,#dashboard.dragging canvas{pointer-events:none}
+#widgetMessage{position:fixed;bottom:calc(var(--bar,52px) + 12px);left:50%;transform:translateX(-50%);background:#123e39;color:white;padding:8px 14px;border-radius:10px;z-index:60;font-size:13px;pointer-events:none}
+#widgetMessage:empty{display:none}
+@media(hover:none){#dashboard .widgetRemove,#dashboard .widgetCorner{opacity:1;pointer-events:auto}.widgetEdge.top{height:16px}#dashboard>section{padding-top:18px}}
 @media(max-width:770px){
- #presets #editWidgets,#presets #myWidgets{grid-row:2;grid-column:span 2;height:32px;font-size:13px}
+ #presets #addMenu,#presets #myWidgets{grid-row:2;grid-column:span 2;height:32px;font-size:13px}
  #presets #screenMode{grid-row:1;grid-column:5}
- #widgetHelp{flex-basis:100%}
 }
-@media(max-width:650px){.widgetBar .widthControl{display:none}}
 </style>
 <script>
 (()=>{
-const player=el('player'),grid=el('dashboard'),tools=el('widgetTools'),pick=el('addChoice'),edit=el('editWidgets'),mine=el('myWidgets');
-const key='homepageWidgets.v1',names={wx:'Weather',cameraWidget:'Cameras',mapWidget:'Map'};
+const grid=el('dashboard'),tools=el('widgetTools'),pick=el('addChoice'),mine=el('myWidgets');
+const names={wx:'Weather',cameraWidget:'Cameras',mapWidget:'Map'},key='homepageWidgets.v2';
 const cards=new Map(Object.keys(names).map(id=>[id,el(id)]));
-let state=[],editing=false,custom=false;
-const clamp=(x,a,b)=>Math.min(b,Math.max(x,a));
-function load(){
- try{
-  const value=JSON.parse(localStorage.getItem(key));
-  if(Array.isArray(value)&&value.every(x=>x&&typeof x.id==='string'&&(Object.hasOwn(names,x.id)||/^note-\d+$/.test(x.id))&&Number.isInteger(x.w)&&Number.isInteger(x.h)&&x.w>=1&&x.w<=12&&x.h>=3&&x.h<=200)&&new Set(value.map(x=>x.id)).size===value.length){
-    state=value;return true
-  }
- }catch{}
- return false
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),gap=8;
+let stored=null,custom=false,drag=null,timer,placed=[],prevWidth=0;
+function message(t){el('widgetMessage').textContent=t;clearTimeout(timer);timer=setTimeout(()=>el('widgetMessage').textContent='',2200)}
+function valid(list){
+ return Array.isArray(list)&&list.every(x=>x&&(Object.hasOwn(names,x.id)||/^note-\d+$/.test(x.id))&&[x.w,x.h].every(Number.isFinite))&&new Set(list.map(x=>x.id)).size===list.length
 }
-let exists=load();
-function save(){
- exists=true;
- try{localStorage.setItem(key,JSON.stringify(state));localStorage.setItem('homepageLayout','custom')}
- catch{el('widgetHelp').textContent='Storage unavailable. Changes will only last for this session.'}
-}
-function seed(){
- const notes=state.filter(x=>!Object.hasOwn(names,x.id));
- const rect=grid.getBoundingClientRect();
- state=Object.keys(names).map(id=>{
-   const r=el(id).getBoundingClientRect();
-   return {id,w:clamp(Math.round(12*(r.width+10)/(rect.width+10)),1,12),h:clamp(Math.round((r.height+10)/40),5,200),x:r.left,y:r.top}
- }).sort((a,b)=>Math.abs(a.y-b.y)<5?a.x-b.x:a.y-b.y).map(({id,w,h})=>({id,w,h})).concat(notes)
-}
-function item(id){return state.find(x=>x.id===id)}
-function minima(id){
- const factor=Math.max(1,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u'))||1);
- const minWidth=(id==='cameraWidget'?320:id==='mapWidget'?292:245)*factor;
- return [grid.clientWidth<650?12:clamp(Math.ceil(12*(minWidth+10)/(grid.clientWidth+10)),1,12),id==='wx'?10:id==='cameraWidget'?8:id==='mapWidget'?7:4]
-}
-function size(x){
- const card=cards.get(x.id),[minW,minH]=minima(x.id);
- const w=Math.max(minW,x.w),h=Math.max(minH,x.h);
- card.style.setProperty('--span',w);
- card.style.setProperty('--rows',h+(editing?2:0));
- const bar=card.querySelector('.widgetBar');
- bar.querySelector('output').textContent=w+'/12';
- bar.querySelector('.heightLabel').textContent=(h*40-10)+'px';
- for(const b of bar.querySelectorAll('[data-step]')){
-  const step=b.dataset.step;
-  b.disabled=step==='narrow'?w===minW:step==='wide'?w===12:step==='short'?h===minH:h===200
+try{
+ const v=JSON.parse(localStorage.getItem(key)),old=JSON.parse(localStorage.getItem('homepageWidgets.v1'));
+ if(v&&v.width>0&&valid(v.list)&&v.list.every(x=>Number.isFinite(x.x)&&Number.isFinite(x.y)))stored=v;
+ else if(valid(old)){
+  const width=grid.clientWidth;
+  stored={width,list:old.map(x=>({...x,x:0,y:0,w:(width+10)*x.w/12-10,h:x.h*40-10}))}
  }
+}catch{}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(stored));localStorage.setItem('homepageLayout','custom')}
+ catch{message('Browser storage unavailable. Changes are temporary.')}
 }
-function refreshSizes(){if(custom&&grid.clientWidth)state.forEach(size)}
-function resize(id,w,h){
- const x=item(id),[a,b]=minima(id);
- if(w!==null)x.w=clamp(w,a,12);
- if(h!==null)x.h=clamp(h,b,200);
- size(x)
+const copy=list=>list.map(x=>({...x}));
+function snapshot(){
+ const base=grid.getBoundingClientRect();
+ return [...cards].filter(([id,c])=>!c.hidden&&c.offsetWidth).map(([id,c])=>{
+   const b=c.getBoundingClientRect();
+   return {...stored?.list.find(v=>v.id===id),id,x:Math.round(b.left-base.left),y:Math.round(b.top-base.top),w:Math.round(b.width),h:Math.round(b.height)}
+ }).sort((a,b)=>a.y-b.y||a.x-b.x)
 }
-function makeNote(x){
- const card=document.createElement('section');card.className='noteWidget';card.id=x.id;
+function constrain(a,width){
+ const scale=Math.max(1,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u'))||1);
+ const min=a.id==='cameraWidget'?335:a.id==='mapWidget'?300:250;
+ a.w=width<650?width:clamp(Math.round(a.w),Math.min(width,Math.ceil(min*scale)),width);
+ a.h=clamp(Math.round(a.h),a.id==='wx'?390:a.id==='cameraWidget'?310:a.id==='mapWidget'?245:145,8000);
+ a.x=clamp(Math.round(a.x),0,width-a.w);a.y=Math.max(0,Math.round(a.y));
+ return a
+}
+function intersects(a,b){return a.x<b.x+b.w+gap&&b.x<a.x+a.w+gap&&a.y<b.y+b.h+gap&&b.y<a.y+a.h+gap}
+function pack(list,width,priority,old){
+ const fixed=[];
+ const free=a=>a.x>=0&&a.x+a.w<=width&&fixed.every(b=>!intersects(a,b));
+ for(const a of list)constrain(a,width);
+ const target=list.find(a=>a.id===priority);
+ if(target)fixed.push(target);
+ const rest=list.filter(a=>a!==target);
+ const blocked=[];
+ for(const a of rest){if(free(a))fixed.push(a);else blocked.push(a)}
+ for(const a of blocked){
+   if(old&&free({...a,x:old.x,y:old.y})){a.x=old.x;a.y=old.y}
+   else{
+     const xs=new Set([0,a.x,width-a.w]),ys=new Set([0,a.y]);
+     for(const b of fixed){xs.add(b.x+b.w+gap);xs.add(b.x-a.w-gap);ys.add(b.y+b.h+gap);ys.add(b.y-a.h-gap)}
+     let best=Infinity,pos;
+     for(const y of ys)for(const x of xs){
+       const d=Math.hypot(a.x-x,a.y-y);
+       if(y>=0&&d<best&&free({...a,x,y})){best=d;pos={x,y}}
+     }
+     Object.assign(a,pos)
+   }
+   fixed.push(a)
+ }
+ return list
+}
+function coordsFor(item){
+ const card=cards.get(item.id);
+ for(const [name,k] of [['left','x'],['top','y'],['width','w'],['height','h']])card.style.setProperty('--'+name,item[k]+'px')
+}
+function paint(list){
+ placed=list;list.forEach(coordsFor);
+ grid.style.setProperty('--extent',Math.max(0,...list.map(a=>a.y+a.h))+'px')
+}
+function fitScreen(){
+ const width=grid.clientWidth;
+ if(!custom||!width||drag)return;
+ prevWidth=width;
+ const ratio=(width+gap)/(stored.width+gap);
+ const list=stored.list.map(a=>({...a,x:a.x*ratio,w:(a.w+gap)*ratio-gap}));
+ if(width<650&&stored.width>=650){
+   let y=0;
+   list.sort((a,b)=>a.y-b.y||a.x-b.x).forEach(a=>{a.y=y;y+=a.h+gap})
+ }
+ paint(pack(list,width))
+}
+function note(x){
+ const c=document.createElement('section');c.className='noteWidget';c.id=x.id;
  const title=document.createElement('input'),body=document.createElement('textarea');
  title.placeholder='Note title';title.value=x.title||'';title.setAttribute('aria-label','Note title');
  body.placeholder='Write a note…';body.value=x.body||'';body.setAttribute('aria-label','Note text');
- title.oninput=()=>{item(x.id).title=title.value;save()};
- body.oninput=()=>{item(x.id).body=body.value;save()};
- card.append(title,body);grid.append(card);cards.set(x.id,card);controls(card,x.id)
+ title.oninput=body.oninput=()=>{Object.assign(stored.list.find(a=>a.id===x.id),{title:title.value,body:body.value});save()};
+ c.append(title,body);grid.append(c);cards.set(x.id,c);controls(c,x.id)
 }
-function controls(card,id){
- const name=names[id]||'Note',bar=document.createElement('div');
- bar.className='widgetBar';
- function button(label,text,fn,cls=''){
-   const b=document.createElement('button');b.title=label;b.setAttribute('aria-label',label);b.textContent=text;b.onclick=fn;b.className=cls;bar.append(b);return b
- }
- function move(d){
-   const n=state.indexOf(item(id));
-   state.splice(n+d,0,state.splice(n,1)[0]);commit();card.scrollIntoView({block:'nearest'})
- }
- button('Move '+name+' earlier','←',()=>move(-1),'earlier');
- button('Move '+name+' later','→',()=>move(1),'later');
- function step(action,label,caption,dx,dy){
-   const b=button(label+' '+name,caption,()=>{
-     const x=item(id),[a,b]=minima(id);
-     resize(id,dx?Math.max(a,x.w)+dx:null,dy?Math.max(b,x.h)+dy:null);save()
-   },dx?'widthControl':'');
-   b.dataset.step=action
- }
- step('narrow','Narrow','−',-1,0);
- const label=document.createElement('output');label.className='widthControl';label.title='Width in columns';bar.append(label);
- step('wide','Widen','+',1,0);
- step('short','Shorten','−',0,-1);
- const height=document.createElement('span');height.className='heightLabel';bar.append(height);
- step('tall','Increase height of','+',0,1);
- button('Remove '+name,'×',()=>{
-   if(!names[id]&&(item(id).body||item(id).title)&&!confirm('Remove this note and its contents?'))return;
-   state=state.filter(x=>x.id!==id);
-   if(!names[id]){card.remove();cards.delete(id)}
-   commit();pick.focus()
- },'removeWidget');
- const grip=document.createElement('button');grip.className='resizeGrip';grip.textContent='◢';grip.title='Drag to resize or use arrow keys';grip.setAttribute('aria-label','Resize '+name+' with arrow keys');
- let drag;
- grip.onpointerdown=e=>{
-   if(e.button!==0)return;
-   grip.setPointerCapture(e.pointerId);
-   const x=item(id),[a,b]=minima(id);
-   drag={x:e.clientX,y:e.pageY,w:Math.max(x.w,a),h:Math.max(x.h,b),unit:(grid.clientWidth+10)/12}
- };
- grip.onpointermove=e=>{
-   if(!drag)return;
-   const dx=Math.round((e.clientX-drag.x)/drag.unit);
-   resize(id,grid.clientWidth<650?null:drag.w+dx,drag.h+Math.round((e.pageY-drag.y)/40))
- };
- grip.onlostpointercapture=()=>{drag=null;save()};
- grip.onkeydown=e=>{
-   const dir={ArrowLeft:'narrow',ArrowRight:'wide',ArrowUp:'short',ArrowDown:'tall'}[e.key];
-   if(dir){e.preventDefault();bar.querySelector('[data-step='+dir+']').click()}
- };
- card.prepend(bar);card.append(grip)
-}
-function visibility(id,card,visible){
- if(card.hidden===!visible)return;
- card.hidden=!visible;
+function visible(id,c,on){
+ if(c.hidden===!on)return;
+ c.hidden=!on;
  if(id==='cameraWidget'){
-   if(visible)show(+menu.value);
-   else{player.removeAttribute('srcdoc');player.removeAttribute('src')}
+   if(on)show(+menu.value);
+   else{el('player').removeAttribute('srcdoc');el('player').removeAttribute('src')}
  }
- if(id==='mapWidget'&&visible)requestAnimationFrame(()=>{map?.resize();filterList()})
+ if(id==='mapWidget'&&on)requestAnimationFrame(()=>{map?.resize();filterList()})
+}
+function options(){
+ pick.replaceChildren();
+ for(const id of Object.keys(names))if(cards.get(id).hidden)pick.add(new Option(names[id],id));
+ pick.add(new Option('Notes','note'))
 }
 function render(){
- grid.dataset.layout='custom';custom=true;
- grid.classList.toggle('editing',editing);
- tools.hidden=!editing;edit.hidden=editing;mine.hidden=!exists||editing;
- mine.setAttribute('aria-pressed','true');
+ custom=true;grid.dataset.layout='custom';mine.hidden=false;mine.setAttribute('aria-pressed','true');
  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed','false'));
- state.forEach(x=>{if(!cards.has(x.id))makeNote(x)});
- for(const [id,card] of cards){
-   const x=item(id);visibility(id,card,!!x);
-   if(!x)continue;
-   const pos=state.indexOf(x);card.style.setProperty('--pos',pos);
-   card.querySelector('.earlier').disabled=pos===0;
-   card.querySelector('.later').disabled=pos===state.length-1;
-   size(x)
- }
- pick.replaceChildren();
- for(const id of Object.keys(names))if(!item(id))pick.add(new Option(names[id],id));
- pick.add(new Option('Notes','note'));
- el('emptyWidgets').hidden=!!state.length||editing;
+ for(const x of stored.list)if(!cards.has(x.id))note(x);
+ for(const [id,c] of cards)visible(id,c,stored.list.some(x=>x.id===id));
+ el('emptyWidgets').hidden=stored.list.length!==0;
+ options();fitScreen()
 }
-function commit(){save();render()}
-window.addEventListener('restorecamera',()=>{
- if(custom&&!item('cameraWidget')){state.push({id:'cameraWidget',w:6,h:13});commit()}
-})
-for(const [id,card] of cards)controls(card,id);
-edit.onclick=()=>{if(!custom)seed();editing=true;commit()};
-mine.onclick=()=>{editing=false;commit()};
-el('finishWidgets').onclick=()=>{editing=false;commit()};
-el('startWidgets').onclick=edit.onclick;
-el('addWidget').onclick=()=>{
- const type=pick.value,id=type==='note'?'note-'+Date.now():type;
- if(item(id))return;
- state.push({id,w:type==='note'?4:6,h:type==='note'?6:13});
- commit();const card=cards.get(id);
- card.scrollIntoView({block:'nearest'});if(type==='note')card.querySelector('input').focus()
-};
+function commit(list,id,old){
+ const width=grid.clientWidth;
+ if(!custom&&stored)for(const x of stored.list)if(!names[x.id]&&!list.some(a=>a.id===x.id))list.push({...x});
+ stored={width,list:pack(list,width,id,old)};
+ save();render()
+}
+function start(id){
+ const list=snapshot(),item=list.find(a=>a.id===id);
+ return {list,item,old:{...item}}
+}
+function controls(card,id){
+ const label=names[id]||'Note';
+ function control(cls,title,caption=''){
+   const b=document.createElement('button');
+   b.type='button';b.className=cls;b.title=title;b.setAttribute('aria-label',title);b.textContent=caption;card.append(b);return b
+ }
+ function attach(b,resizing){
+   b.onpointerdown=e=>{
+     if(e.button!==0||drag)return;
+     e.preventDefault();b.setPointerCapture(e.pointerId);
+     drag={...start(id),x:e.clientX,y:e.pageY,b,card,resizing,pointer:e.pointerId,base:grid.getBoundingClientRect(),active:false}
+   };
+   b.onpointermove=e=>{
+     if(!drag||drag.b!==b||drag.pointer!==e.pointerId)return;
+     drag.clientY=e.clientY;drag.clientX=e.clientX;
+     updateDrag()
+   };
+   b.onpointerup=e=>{if(drag?.b===b&&drag.pointer===e.pointerId)finish(true)};
+   b.onlostpointercapture=b.onpointercancel=()=>{if(drag?.b===b)finish(false)};
+   b.onkeydown=e=>{
+     const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+     if(!dir||drag)return;
+     e.preventDefault();
+     const {list,item,old}=start(id),step=e.shiftKey?48:12;
+     item[resizing?'w':'x']+=dir[0]*step;item[resizing?'h':'y']+=dir[1]*step;
+     commit(list,id,old);message(resizing?item.w+' × '+item.h:label+' moved')
+   }
+ }
+ for(const side of ['top','bottom','left','right']){
+   const b=control('widgetEdge '+side,'Move '+label+' · drag or use arrow keys');
+   if(side!=='top'){b.tabIndex=-1;b.setAttribute('aria-hidden','true')}
+   attach(b,false)
+ }
+ attach(control('widgetCorner','Resize '+label+' · drag or use arrow keys','◢'),true);
+ control('widgetRemove','Remove '+label,'×').onclick=()=>{
+   const {item,list}=start(id);
+   if(!names[id]&&(item.body||item.title)&&!confirm('Remove this note and its contents?'))return;
+   if(!names[id]){card.remove();cards.delete(id)}
+   commit(list.filter(a=>a.id!==id));message(label+' removed')
+ }
+}
+function updateDrag(){
+ const d=drag;
+ const dx=d.clientX-d.x,dy=d.clientY+scrollY-d.y;
+ if(!d.active&&Math.hypot(dx,dy)<4)return;
+ if(!d.active){
+   d.active=true;grid.classList.add('dragging');d.card.classList.add('moving');
+   grid.dataset.layout='custom';paint(d.list);
+   d.frame=requestAnimationFrame(autoScroll)
+ }
+ const a=d.item;
+ if(d.resizing){a.w=d.old.w+dx;a.h=d.old.h+dy}
+ else{a.x=d.old.x+dx;a.y=d.old.y+dy}
+ constrain(a,grid.clientWidth);coordsFor(a);
+ grid.style.setProperty('--extent',Math.max(...d.list.map(v=>v.y+v.h))+'px')
+}
+function autoScroll(){
+ if(!drag?.active)return;
+ const y=drag.clientY,edge=innerHeight-el('strip').offsetHeight-32;
+ const step=y<32?-12:y>edge?12:0;
+ if(step){window.scrollBy(0,step);updateDrag()}
+ drag.frame=requestAnimationFrame(autoScroll)
+}
+function finish(accept){
+ const d=drag;if(!d)return;
+ drag=null;cancelAnimationFrame(d.frame);
+ if(d.b.hasPointerCapture(d.pointer))d.b.releasePointerCapture(d.pointer);
+ if(!d.active)return;
+ grid.classList.remove('dragging');d.card.classList.remove('moving');
+ if(accept)commit(d.list,d.item.id,d.old);
+ else if(custom)fitScreen();
+ else grid.dataset.layout=document.querySelector('[data-preset][aria-pressed=true]')?.dataset.preset||'columns'
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')finish(false)});
+window.addEventListener('blur',()=>finish(false));
+function add(type){
+ const list=snapshot(),id=type==='note'?'note-'+Date.now():type;
+ if(list.some(a=>a.id===id))return;
+ list.push({id,x:0,y:0,w:Math.min(grid.clientWidth,Math.max(370,Math.round(grid.clientWidth*.32))),h:type==='note'?240:510});
+ commit(list);
+ tools.hidden=true;el('addMenu').setAttribute('aria-expanded','false');
+ const c=cards.get(id);c.scrollIntoView({block:'nearest'});
+ if(type==='note')c.querySelector('input').focus()
+}
+for(const [id,c] of cards)controls(c,id);
+el('addMenu').onclick=()=>{tools.hidden=!tools.hidden;el('addMenu').setAttribute('aria-expanded',String(!tools.hidden));if(!tools.hidden){options();pick.focus()}};
+el('startWidgets').onclick=()=>{tools.hidden=false;options();el('addMenu').setAttribute('aria-expanded','true');pick.focus()};
+el('addWidget').onclick=()=>add(pick.value);
+mine.onclick=()=>{render();save()};
+window.addEventListener('restorecamera',()=>{if(custom&&el('cameraWidget').hidden)add('cameraWidget')});
 document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
- custom=editing=false;grid.classList.remove('editing');tools.hidden=true;edit.hidden=false;mine.hidden=!exists;mine.setAttribute('aria-pressed','false');el('emptyWidgets').hidden=true;
- for(const [id,card] of cards)visibility(id,card,Object.hasOwn(names,id))
+ custom=false;mine.setAttribute('aria-pressed','false');el('emptyWidgets').hidden=true;
+ for(const [id,c] of cards)visible(id,c,!!names[id]);
+ options()
 }));
-new ResizeObserver(refreshSizes).observe(grid);
-mine.hidden=!exists;
-try{if(exists&&localStorage.homepageLayout==='custom')render()}catch{}
+new ResizeObserver(()=>{if(grid.clientWidth!==prevWidth)fitScreen()}).observe(grid);
+mine.hidden=!stored;
+try{if(stored&&localStorage.homepageLayout==='custom')render()}catch{}
 })();
 </script></html>
