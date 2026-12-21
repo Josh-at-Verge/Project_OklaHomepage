@@ -37,7 +37,7 @@ html[data-night] #zipForm input{color:inherit}
 <button data-preset="columns" aria-pressed="true"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h5v16H1z M8 1h7v16H8z M17 1h6v16h-6z"/></svg>Columns</button>
 <button data-preset="camera" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h15v9H1z M18 1h5v9h-5z M1 12h22v5H1z"/></svg>Cameras first</button>
 <button data-preset="map" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h6v16H1z M9 1h14v9H9z M9 12h14v5H9z"/></svg>Map first</button>
-<button id="myWidgets" hidden aria-pressed="false">My layout</button><button id="addMenu" aria-controls="widgetTools" aria-expanded="false">+ Add widget</button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div>
+<button id="myWidgets" hidden aria-pressed="false">My layout</button><button id="addMenu" aria-controls="widgetTools" aria-expanded="false">+ Add widget</button><div id="pageNav" role="group" aria-label="Dashboards"><span id="pageNumber" role="status" aria-live="polite">1 / 1</span><button id="pageLeft" aria-label="Previous dashboard" title="Previous dashboard" disabled>‹</button><button id="pageRight" aria-label="Next dashboard" title="Next dashboard" disabled>›</button><button id="pageNew" aria-label="New dashboard" title="New dashboard">+</button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div></div>
 <div id="widgetTools" hidden><select id="addChoice" aria-label="Widget to add"></select><button id="addWidget">Add</button><span>Drag an edge to move a widget or the lower-right corner to resize it.</span></div><div id="emptyWidgets" hidden><button id="startWidgets">Add your first widget</button></div><div role="status" id="widgetMessage"></div><div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
 <header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
 <div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
@@ -849,7 +849,7 @@ function requestForecast(info,seq,silent){
 const msCard=el('mesonet'),msMode=el('mesoMode'),msBody=el('msBody');
 let inOklahoma=true,msData=null;
 try{msMode.value=localStorage.getItem('msView')||'auto';if(!msMode.value)msMode.value='auto'}catch{}
-msMode.onchange=()=>{try{localStorage.setItem('msView',msMode.value)}catch{}drawMesonet()};
+msMode.onchange=drawMesonet;
 function msTime(t,date=false){
  return t?new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',...(date?{weekday:'short',day:'numeric',month:'short',timeZoneName:'short'}:{}),hour:'numeric',minute:'2-digit'}):'—'
 }
@@ -1559,7 +1559,7 @@ try{saved=localStorage.getItem('homepageLayout')}catch{}
 layout(saved);
 buttons.forEach(b=>b.onclick=()=>{
   layout(b.dataset.preset);
-  try{localStorage.setItem('homepageLayout',b.dataset.preset)}catch{}
+
 });
 function dock(){
   if(atlas.open)return;
@@ -1687,7 +1687,7 @@ function sync(){
  button.setAttribute('aria-pressed',String(active));
 }
 function place(){
- const host=!el('wall').hidden?el('tools'):!el('radarDialog').hidden?el('radarDialog').querySelector('header'):el('presets');
+ const host=!el('wall').hidden?el('tools'):!el('radarDialog').hidden?el('radarDialog').querySelector('header'):el('pageNav');
  if(button.parentElement!==host)host.append(button)
 }
 const observer=new MutationObserver(place);
@@ -1764,6 +1764,17 @@ body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;heigh
  #presets #addMenu,#presets #myWidgets{grid-row:2;grid-column:span 2;height:32px;font-size:13px}
  #presets #screenMode{grid-row:1;grid-column:5}
 }
+#pageNav{margin-left:auto;display:flex;align-items:center;gap:4px;flex:none}
+#presets #pageNav button:not(#screenMode){width:2em;padding:0;font-size:calc(17 * var(--u,1px));line-height:1}
+#pageNav button:disabled{opacity:.46;cursor:default}
+#pageNumber{font:600 calc(13 * var(--u,1px)) system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;min-width:3em}
+#presets #pageNav #screenMode{margin-left:5px}
+@media(max-width:770px){
+ #presets{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #pageNav{grid-column:1/-1;justify-self:center;margin:0}
+ #presets #pageNav button{height:32px;flex-direction:row}
+ #pageNav #screenMode span{display:inline}
+}
 </style>
 <script>
 (()=>{
@@ -1792,10 +1803,53 @@ if(stored&&!stored.separateRadar&&stored.list.some(x=>['mesonet','nwsCard'].incl
  stored.list.push({id:'radarWidget',x:wx.x,y:wx.y+wx.h+8,w:wx.w,h:height});
  stored.separateRadar=true
 }
-function save(){
- try{localStorage.setItem(key,JSON.stringify(stored));localStorage.setItem('homepageLayout','custom')}
+const dashboardKey='homepageDashboards.v1';
+let pages=[{layout:grid.dataset.layout,widgets:stored,mode:msMode.value}],current=0;
+try{
+ if(stored&&localStorage.homepageLayout==='custom')pages[0].layout='custom';
+ const saved=JSON.parse(localStorage.getItem(dashboardKey));
+ if(Array.isArray(saved?.pages)&&saved.pages.length&&saved.pages.every(p=>p&&
+  ['custom','columns','stack','camera','map'].includes(p.layout)&&
+  (p.widgets==null?p.layout!=='custom':p.widgets.width>0&&valid(p.widgets.list)&&p.widgets.list.every(x=>Number.isFinite(x.x)&&Number.isFinite(x.y))))){
+  pages=saved.pages;
+  if(Number.isInteger(saved.current)&&pages[saved.current])current=saved.current
+ }
+}catch{}
+function save(layout='custom'){
+ Object.assign(pages[current],{layout,widgets:stored,mode:msMode.value});
+ try{localStorage.setItem(dashboardKey,JSON.stringify({current,pages}))}
  catch{message('Browser storage unavailable. Changes are temporary.')}
 }
+function openDashboard(index){
+ finish(false);
+ tools.hidden=true;el('addMenu').setAttribute('aria-expanded','false');
+ for(const [id,card] of cards)if(!names[id]){card.remove();cards.delete(id)}
+ current=index;
+ const page=pages[current];
+ stored=page.widgets;mine.hidden=!stored;
+ msMode.value=page.mode||'auto';if(!msMode.value)msMode.value='auto';
+ el('pageNumber').textContent=(current+1)+' / '+pages.length;
+ el('pageNumber').setAttribute('aria-label','Dashboard '+(current+1)+' of '+pages.length);
+ for(const id of ['pageLeft','pageRight'])el(id).disabled=pages.length<2;
+ if(page.layout==='custom')render();
+ else el('presets').querySelector('[data-preset="'+page.layout+'"]').click();
+ drawMesonet();sizeForecast();
+ for(const card of cards.values())card.scrollTop=0;
+ grid.style.removeProperty('--extent');
+ if(custom)fitScreen();
+ save(page.layout)
+}
+el('pageLeft').onclick=()=>openDashboard((current+pages.length-1)%pages.length);
+el('pageRight').onclick=()=>openDashboard((current+1)%pages.length);
+el('pageNew').onclick=()=>{
+ pages.push({layout:'custom',mode:'auto',widgets:{width:Math.max(1,grid.clientWidth),list:[],separateRadar:true}});
+ openDashboard(pages.length-1);
+ el('startWidgets').focus({preventScroll:true})
+};
+msMode.addEventListener('change',()=>save(grid.dataset.layout));
+
+
+
 const copy=list=>list.map(x=>({...x}));
 function snapshot(){
  const base=grid.getBoundingClientRect();
@@ -1991,11 +2045,11 @@ window.addEventListener('restorecamera',()=>{if(custom&&el('cameraWidget').hidde
 document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
  custom=false;mine.setAttribute('aria-pressed','false');el('emptyWidgets').hidden=true;
  for(const [id,c] of cards)visible(id,c,!!names[id]&&id!=='attModem'&&(id!=='mesonet'||inOklahoma)&&(id!=='nwsCard'||!inOklahoma));
- options()
+ options();save(btn.dataset.preset)
 }));
 new ResizeObserver(()=>{if(grid.clientWidth!==prevWidth)fitScreen()}).observe(grid);
-mine.hidden=!stored;
-try{if(stored&&localStorage.homepageLayout==='custom')render()}catch{}
+
+openDashboard(current);
 })();
 </script><style>
 #dashboard[data-layout] #nwsCard{display:flex;flex-direction:column;gap:0;min-height:0;overflow:auto}
