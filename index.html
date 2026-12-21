@@ -43,8 +43,10 @@ html[data-night] #zipForm input{color:inherit}
 <div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
 <iframe id="player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
 <footer><small id="count"></small><a id="source" target="_blank" rel="noopener"></a></footer>
-</section><section id="wx">
-<div class="row"><h2>Weather</h2><select id="provider" aria-label="Weather source"><option value="meso">Mesonet</option><option value="nws">Weather.gov</option></select></div>
+</section><section id="mesonet" aria-label="Mesonet">
+<header><h2>Mesonet</h2><select id="mesoMode" aria-label="Mesonet layout"><option value="auto">Auto size</option><option value="local">Local weather</option><option value="plain">Local · no graph</option><option value="small">Small + forecast</option><option value="brief">Small · current</option><option value="fire">Fire weather</option></select></header>
+<div id="msBody" aria-live="polite"></div></section><section id="nwsCard" hidden aria-label="National Weather Service">
+<div class="row"><h2>National Weather Service</h2></div>
 <div id="wxContent"><div id="wxNow" aria-live="polite"></div>
 <div id="wxForecast"><div id="forecastHeading"><strong id="forecastLabel">NWS forecast</strong><a id="fullWx" target="_blank" rel="noopener">Weather.gov ↗</a></div><div id="forecastRows"></div></div></div>
 </section>
@@ -59,10 +61,10 @@ html[data-night] #zipForm input{color:inherit}
 </section>
 <style>
 main>header nav{width:auto;margin-left:auto}
-#wx{font-variant-numeric:tabular-nums}
-#wx h2{font-size:18px}
-#provider{background:#e1efe7;color:#17493f;border-radius:14px;padding:6px 7px;font:600 13px system-ui;letter-spacing:0}
-[data-night] #provider{background:#304946;color:#e0f2eb}
+#nwsCard{font-variant-numeric:tabular-nums}
+#nwsCard h2{font-size:18px}
+
+
 #wxNow{border-radius:10px;padding:12px;background:linear-gradient(135deg,#134e48,#22685a);color:white;font-size:13px}
 #wxNow a{color:#d5efe4;font-size:12px}
 #wxNow .reading{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
@@ -755,7 +757,7 @@ sky.innerHTML=art+'<rect width="620" height="120" fill="url(#fadeSky)"/>'
 setInterval(()=>updateSky(),60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateSky()});
 
-const provider=el('provider'),nowBox=el('wxNow');
+const nowBox=el('wxNow');
 let lastWeather=0;
 function element(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
 async function wxJson(url){
@@ -769,7 +771,7 @@ const q=new URLSearchParams({stid:id.toLowerCase(),'variables[edu.ou.mesonet.sta
 const {time,data:d}=await wxJson('https://api.mesonet.org/v2/products/weather/current-conditions?'+q);
 if(!Number.isFinite(d.tair))throw Error();
 const wind=d.wind_dir_speed||'';
-return {more:[['Altimeter',showNum(d.palt,' inHg',2)],['Solar radiation',showNum(d.srad,' W/m²')],['Max wind',showNum(d.wmax,' mph')]],id,time,temp:d.tair,feels:d.tapp,humidity:d.relh,dew:d.tdew,wind:wind.includes('#NOUNIT#')?wind.replace('#NOUNIT#',''):wind?wind+' mph':'—',extra:['24-hour rain',showNum(d.rain_24h,' in',2)]}
+return {raw:d,id,time,temp:d.tair,feels:d.tapp,humidity:d.relh,dew:d.tdew,wind:wind.includes('#NOUNIT#')?wind.replace('#NOUNIT#',''):wind?wind+' mph':'—',extra:['24-hour rain',showNum(d.rain_24h,' in',2)]}
 }
 async function readNws(info){
 const sites=(await wxJson(info.observationStations)).features;
@@ -787,10 +789,10 @@ return {more:[['Visibility',showNum(val('visibility')==null?null:val('visibility
 }
 throw Error('No station data')
 }
-function displayNow(o,meso,station){
-const name=meso?station[1][2]:o.name;
-const site=element('a',meso?name+' · '+o.id+' ↗':o.id+' · '+name+' ↗');
-site.href=meso?'https://www.mesonet.org/local/weather?stid='+o.id.toLowerCase():'https://www.weather.gov/wrh/timeseries?site='+encodeURIComponent(o.id);
+function displayNow(o){
+const name=o.name;
+const site=element('a',o.id+' · '+name+' ↗');
+site.href='https://www.weather.gov/wrh/timeseries?site='+encodeURIComponent(o.id);
 site.target='_blank';site.rel='noopener';
 const row=element('div','');row.className='reading';
 row.append(element('strong',showNum(o.temp,'°F')),element('span',[o.summary,Number.isFinite(o.feels)?'Feels like '+showNum(o.feels,'°'):null].filter(Boolean).join('\n')));
@@ -805,7 +807,7 @@ o.more.filter(pair=>pair[1]!=='—').forEach(([k,v],i)=>{
 nowBox.replaceChildren(site,row,list,stamp);sizeForecast()
 }
 let forecastPeriods=[],forecastStatus='Loading forecast…';
-const weatherCard=el('wx'),forecastRows=el('forecastRows');
+const weatherCard=el('nwsCard'),forecastRows=el('forecastRows');
 function sizeForecast(){
  if(!weatherCard.clientWidth)return;
  const unit=Math.max(1,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u'))||1);
@@ -817,8 +819,8 @@ function sizeForecast(){
  const extras=wide||h>=500?3:h>=400?1:0;
  nowBox.querySelectorAll('[data-detail]').forEach(n=>n.hidden=Number(n.dataset.detail)>extras);
  const columns=Math.max(1,Math.min(3,Math.floor((wide?w/2:w)/245)));
- const room=wide?h-102:h-320-extras*22;
- const count=Math.min(14,columns*Math.max(0,Math.floor(room/68)));
+ const room=wide?h-102:h-305-extras*22;
+ const count=Math.min(14,columns*Math.max(1,Math.floor(room/68)));
  forecastRows.style.setProperty('--fcColumns',columns);
  forecastRows.replaceChildren();
  el('forecastLabel').textContent=count?'NWS forecast':'';
@@ -844,30 +846,135 @@ function requestForecast(info,seq,silent){
   forecastPeriods=[];forecastStatus='Forecast unavailable. Try the Weather.gov link.';sizeForecast()
  })
 }
+const msCard=el('mesonet'),msMode=el('mesoMode'),msBody=el('msBody');
+let inOklahoma=true,msData=null;
+try{msMode.value=localStorage.getItem('msView')||'auto';if(!msMode.value)msMode.value='auto'}catch{}
+msMode.onchange=()=>{try{localStorage.setItem('msView',msMode.value)}catch{}drawMesonet()};
+function msTime(t,date=false){
+ return t?new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',...(date?{weekday:'short',day:'numeric',month:'short',timeZoneName:'short'}:{}),hour:'numeric',minute:'2-digit'}):'—'
+}
+function msLink(title,url){
+ const a=element('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener';return a
+}
+function msGraph(host,data){
+ const series=[data?.tair,data?.tdew];
+ const times=Object.keys(data?.tair||{}).map(Number).sort((a,b)=>a-b);
+ const values=series.flatMap(d=>Object.values(d||{})).filter(Number.isFinite);
+ if(times.length<2||!values.length){host.textContent='Temperature history unavailable';return}
+ const lo=Math.floor(Math.min(...values)/5)*5,hi=Math.max(lo+5,Math.ceil(Math.max(...values)/5)*5);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 320 172');svg.setAttribute('role','img');svg.setAttribute('aria-label','Air temperature and dew point in Fahrenheit over the last 24 hours');
+ function shape(tag,attrs,text){
+  const n=document.createElementNS(svg.namespaceURI,tag);
+  for(const k in attrs)n.setAttribute(k,attrs[k]);
+  if(text)n.textContent=text;svg.append(n);return n
+ }
+ const x=t=>34+275*(t-times[0])/(times.at(-1)-times[0]),y=v=>140-125*(v-lo)/(hi-lo);
+ for(let i=0;i<=4;i++){
+  const v=lo+(hi-lo)*i/4;
+  shape('path',{d:'M32 '+y(v)+'h278',stroke:'currentColor',opacity:.14});
+  shape('text',{x:29,y:y(v)+4,'text-anchor':'end',fill:'currentColor','font-size':11},Math.round(v)+'°');
+  const t=times[Math.round((times.length-1)*i/4)];
+  shape('text',{x:x(t),y:161,'text-anchor':i===0?'start':i===4?'end':'middle',fill:'currentColor','font-size':11},msTime(t))
+ }
+ host.append(element('b','Last 24 hours · °F'),svg);
+ series.forEach((set,i)=>{
+  const label=i?'Dew point':'Air temperature',color=i?'#259faf':'#e07945';
+  let path='',last=0;
+  for(const t of times)if(Number.isFinite(set?.[t])){path+=(t-last>900000?'M':'L')+x(t)+' '+y(set[t]);last=t}
+  shape('path',{d:path,stroke:color,'stroke-width':2.4,fill:'none','stroke-dasharray':i?'5 2':'none'});
+  const key=element('span',i?'  ┄ ':'━ ');key.style.color=color;host.append(key,label+' ')
+ });
+ for(const t of times){
+  const hit=shape('rect',{x:x(t)-1.6,y:5,width:3.2,height:140,fill:'transparent'});
+  const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=msTime(t)+' · Air '+showNum(data.tair[t],'°F',1)+' · Dew '+showNum(data.tdew?.[t],'°F',1);hit.append(title)
+ }
+}
+function msList(parent,entries){
+ const list=element('dl','');
+ for(const [k,v] of entries)list.append(element('dt',k),element('dd',v));
+ parent.append(list)
+}
+function msFire(box,result){
+ const d=result?.data;
+ if(!d){box.textContent='Fire weather unavailable';return}
+ const danger=!Number.isFinite(d.bi)?'Unavailable':d.bi>=110?'Extreme':d.bi>=80?'Severe':d.bi>=40?'High':d.bi>=20?'Moderate':'Low';
+ box.append(element('b','Fire danger · '+danger),element('br',''),element('time',msTime(result.time,true)));
+ msList(box,[['Dispersion',['—','Very poor','Poor','Moderately poor','Moderately good','Good','Excellent'][d['dispersion/dc']]||'—'],['Burning index',showNum(d.bi)],['Spread component',showNum(d.sc)],['Ignition component',showNum(d.ic,'%')],['1-hour fuel moisture',showNum(d.fm1d,'%')],['10-hour fuel moisture',showNum(d.fm10d,'%')],['KBDI',showNum(d.kbdi)],['Relative greenness',showNum(d.rg,'%')],['Afternoon fire environment',showNum(d.tod_fenv)]])
+}
+function drawMesonet(){
+ if(!msCard.clientWidth||!msData)return;
+ const m=msData;
+ if(!inOklahoma){msBody.textContent='Mesonet covers Oklahoma. Add National Weather Service for '+activeZip+'.';return}
+ const fixed=el('dashboard').dataset.layout==='custom',w=msCard.clientWidth,h=fixed?msCard.clientHeight:Math.min(innerHeight*.46,600);
+ const mode=msMode.value==='auto'?(w>=690&&h>=355?'local':w>=510||h>=620?'plain':h>=395?'small':'brief'):msMode.value;
+ const fire=mode==='fire',full=['plain','local'].includes(mode);
+ const grid=element('div','');grid.className='msGrid';msBody.replaceChildren(grid);
+ const box=element('div','');box.className='msInfo';grid.append(box);
+ box.append(msLink(m.station[1][2]+' · '+m.id,'https://www.mesonet.org/local/weather?stid='+m.id.toLowerCase()));
+ const o=m.obs;
+ if(o){
+  const d=o.raw,r=element('div','');r.className='reading';
+  r.append(element('strong',showNum(o.temp,'°F')),element('span',Number.isFinite(o.feels)?'Feels like '+showNum(o.feels,'°F'):''));box.append(r);
+  const entries=[];
+  if(!fire)entries.push(['Dew point',showNum(o.dew,'°F')]);
+  if(full||fire)entries.push(['Humidity',showNum(o.humidity,'%')]);
+  entries.push(['Wind',o.wind],o.extra);
+  if(fire||full&&d.wind_gusts!=='#HIDE#')entries.push(['Max gust',showNum(fire?d['wmax|mph']??d.wmax:Number(d.wind_gusts),' mph')]);
+  if(full)entries.push(['Pressure (MSLP)',showNum(d.palt,' inHg',2)],['Solar radiation',showNum(d.srad,' W/m²')]);
+  if(full||fire)entries.push(['Sunrise',msTime(d.sunrise)],['Sunset',msTime(d.sunset)]);
+  msList(box,entries);box.append(element('time',(Date.now()-new Date(o.time)>7200000?'Delayed · ':'Observed ')+msTime(o.time,true)))
+ }else box.append(element('div',o===null?'Observations unavailable':'Loading observations…'));
+ function extra(key,path,render){
+  const pane=element('div','');pane.className=key==='fire'?'msInfo msFire':'msPlot';grid.append(pane);
+  if(m[key]!==undefined){render(pane,m[key]);return}
+  pane.textContent='Loading…';if(m[key+'Pending'])return;
+  m[key+'Pending']=true;
+  wxJson('https://api.mesonet.org/v2/products/'+path).then(r=>m[key]=r).catch(()=>m[key]=null).finally(()=>{if(msData===m)drawMesonet()})
+ }
+ const site='stid='+m.id.toLowerCase();
+ if(fire)extra('fire','weather/current-conditions?'+site+'&variables%5Borg.mesonet.okfire%5D=bi,sc,ic,fm1d,fm10d,kbdi,rg&variables%5Bedu.ou.mesonet.standard%5D=dispersion/dc&variables%5Bapi.latest.fireenv%5D=tod_fenv',msFire);
+ if(mode==='local'){
+  const end=Math.floor(Date.now()/300000)*300000-300000,iso=t=>new Date(t).toISOString().slice(0,19)+'Z';
+  extra('plot','weather/time-series?'+new URLSearchParams({stid:m.id.toLowerCase(),period:iso(end-86400000)+'/PT900S/'+iso(end),'variables[edu.ou.mesonet.standard]':'tair(fahr),tdew(fahr)'}),(pane,r)=>msGraph(pane,r?.data))
+ }
+ if(full||mode==='small'){
+  const heading=element('div','NWS forecast');heading.className='msTitle';heading.append(msLink('Forecast details','https://forecast.weather.gov/MapClick.php?lat='+m.station[1][0]+'&lon='+m.station[1][1]));msBody.append(heading);
+  const rows=element('div','');rows.className='msPeriods';msBody.append(rows);
+  if(!m.periods?.length)rows.textContent=m.periods===undefined?'Loading forecast…':'Forecast unavailable';
+  for(const p of (m.periods||[]).slice(0,full?9:3)){
+   const a=element('article',''),title=element('b',p.name);
+   title.append(element('span',(p.isDaytime?'High ':'Low ')+showNum(p.temperature,'°F')));
+   a.append(title,element('span',p.shortForecast));
+   const s=p.windSpeed;if(full&&s&&Number.isFinite(s.min))a.append(element('small','Wind '+p.windDirection+' '+s.min+(s.max>s.min?'–'+s.max:'')+' mph'));
+   rows.append(a)
+  }
+ }
+}
+new ResizeObserver(drawMesonet).observe(msCard);
 function updateWeather(ok){
-provider.options[0].disabled=!ok;
-let preferred;
-try{preferred=localStorage.getItem('wx-'+activeZip)}catch{}
-provider.value=ok&&preferred!=='nws'?'meso':'nws';
-provider.title=ok?'Choose a source for '+activeZip:'Mesonet covers Oklahoma. Using Weather.gov for '+activeZip;
-loadWx()
+ inOklahoma=ok;
+ if(el('dashboard').dataset.layout!=='custom'){msCard.hidden=!ok;weatherCard.hidden=ok}
+ loadWx()
 }
 function loadWx(silent=false){
-const seq=++weatherSeq,meso=provider.value==='meso',[station]=nearest(stations,coords);
-lastWeather=Date.now();if(!silent)updateSky(null);
-el('fullWx').href='https://forecast.weather.gov/MapClick.php?lat='+coords[0]+'&lon='+coords[1];
-if(!silent){nowBox.textContent='Loading observations…';}
-const info=nws('https://api.weather.gov/points/'+alertPoint).then(p=>{
-if(seq===weatherSeq&&p.timeZone){zone=p.timeZone;tick()}return p
-});
-requestForecast(info,seq,silent);
-const conditions=meso?readMeso(station[0]):info.then(readNws);
-conditions.then(o=>{if(seq===weatherSeq)displayNow(o,meso,station)}).catch(()=>{
-if(seq===weatherSeq)nowBox.textContent=meso?'Mesonet observations unavailable. Try Weather.gov.':'Local observations unavailable.'
-});
-(meso?info.then(readNws):conditions).then(o=>{if(seq===weatherSeq)updateSky(o)}).catch(()=>{if(seq===weatherSeq)updateSky()});
+ const seq=++weatherSeq,[station]=nearest(stations,coords),id=station[0];
+ lastWeather=Date.now();
+ if(!silent){updateSky(null);nowBox.textContent='Loading observations…'}
+ el('fullWx').href='https://forecast.weather.gov/MapClick.php?lat='+coords[0]+'&lon='+coords[1];
+ const info=nws('https://api.weather.gov/points/'+alertPoint).then(p=>{
+  if(seq===weatherSeq&&p.timeZone){zone=p.timeZone;tick()}return p
+ });
+ requestForecast(info,seq,silent);
+ info.then(readNws).then(o=>{if(seq===weatherSeq){displayNow(o);updateSky(o)}}).catch(()=>{
+  if(seq===weatherSeq){nowBox.textContent='Local observations unavailable.';updateSky()}
+ });
+ const m=msData={station,id};
+ drawMesonet();
+ if(!inOklahoma)return;
+ readMeso(id).then(o=>m.obs=o).catch(()=>m.obs=null).finally(()=>{if(seq===weatherSeq)drawMesonet()});
+ wxJson('https://api.mesonet.org/v2/products/nws/forecast/daily?stid='+id.toLowerCase()).then(r=>m.periods=r.data.periods).catch(()=>m.periods=[]).finally(()=>{if(seq===weatherSeq)drawMesonet()})
 }
-provider.onchange=()=>{try{localStorage.setItem('wx-'+activeZip,provider.value)}catch{}loadWx()};
 function refreshWeather(){if(!document.hidden&&Date.now()-lastWeather>=300000)loadWx(true)}
 setInterval(refreshWeather,60000);document.addEventListener('visibilitychange',refreshWeather);
 
@@ -1025,7 +1132,7 @@ window.leaveGrid=exitGrid
 
 
 <style>
-#wx #radarOpen{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:32px;border-radius:9px;font:600 14px system-ui;margin:8px 0}
+#nwsCard #radarOpen{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:32px;border-radius:9px;font:600 14px system-ui;margin:8px 0}
 #radarOpen svg{position:static;z-index:auto;opacity:1;width:18px;height:18px}
 #radarDialog[open]{grid-template-rows:auto minmax(0,1fr) auto}
 #radarDialog header{gap:10px;padding:12px 16px}
@@ -1386,8 +1493,8 @@ label()
 #dashboard[data-layout=map]{grid-template-columns:clamp(280px,28vw,420px) minmax(0,1fr);grid-template-areas:"w m" "w c"}
 #cameraWidget{grid-area:c;container-type:inline-size}
 #mapWidget{grid-area:m;display:flex;flex-direction:column;min-height:310px;container-type:inline-size}
-#wx{grid-area:w;display:flex;flex-direction:column}
-#wx #miniMap{flex:1 0 clamp(160px,23vh,265px);min-height:160px}
+#nwsCard{grid-area:w;display:flex;flex-direction:column}
+#nwsCard #miniMap{flex:1 0 clamp(160px,23vh,265px);min-height:160px}
 #dashboard[data-layout=columns] #cameraWidget{display:flex;flex-direction:column}
 #dashboard[data-layout=columns] #player{flex:1;min-height:210px}
 #dashboard[data-layout=columns] #mapWidget{min-height:350px}
@@ -1496,14 +1603,14 @@ try{el('openMap').onclick()}finally{mountingDashboard=false}
  #dashboard[data-layout] #cameraWidget #player{height:0;min-height:150px;flex:1 0 0;aspect-ratio:auto}
  #dashboard[data-layout] #mapWidget{min-height:270px}
  #dashboard #mapSlot{min-height:180px}
- #dashboard #wx{min-width:0}
+ #dashboard #nwsCard{min-width:0}
  #dashboard #miniMap{flex:1 0 154px}
- #dashboard:is([data-layout=camera],[data-layout=map]) #wx{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:6px 10px;grid-template-areas:"head radar" "obs mini" "obs stamp"}
- #dashboard #wx .row{grid-area:head;margin:0}
+ #dashboard:is([data-layout=camera],[data-layout=map]) #nwsCard{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:6px 10px;grid-template-areas:"head radar" "obs mini" "obs stamp"}
+ #dashboard #nwsCard .row{grid-area:head;margin:0}
  #wxNow{grid-area:obs}
- #dashboard #wx #radarOpen{grid-area:radar;margin:0}
- #dashboard #wx #miniMap{grid-area:mini;margin-top:6px}
- #dashboard #wx #miniStamp{grid-area:stamp}
+ #dashboard #nwsCard #radarOpen{grid-area:radar;margin:0}
+ #dashboard #nwsCard #miniMap{grid-area:mini;margin-top:6px}
+ #dashboard #nwsCard #miniStamp{grid-area:stamp}
  #atlas{width:96vw;height:94dvh}
  #atlas #layout{grid-template-columns:clamp(270px,19vw,500px) 1fr}
  #atlas #directory{overflow:auto}
@@ -1516,16 +1623,16 @@ try{el('openMap').onclick()}finally{mountingDashboard=false}
  #dashboard[data-layout=columns]{grid-template-columns:21fr 38fr 41fr;grid-template-areas:"w c m"}
  #dashboard[data-layout=camera]{grid-template-columns:49fr 32fr 19fr;grid-template-areas:"c m w"}
  #dashboard[data-layout=map]{grid-template-columns:50fr 31fr 19fr;grid-template-areas:"m c w"}
- #dashboard[data-layout] #wx{display:flex;gap:0}
- #dashboard[data-layout] #wx .row{margin-bottom:8px}
- #dashboard[data-layout] #wx #radarOpen{margin-top:8px}
+ #dashboard[data-layout] #nwsCard{display:flex;gap:0}
+ #dashboard[data-layout] #nwsCard .row{margin-bottom:8px}
+ #dashboard[data-layout] #nwsCard #radarOpen{margin-top:8px}
 }
 @media(min-width:1000px) and (max-aspect-ratio:4/5) and (min-height:1400px){
  #dashboard[data-layout]{grid-template-columns:1fr;grid-template-rows:1fr 1fr auto;grid-template-areas:"c" "m" "w"}
  #dashboard[data-layout=columns]{grid-template-rows:auto 1fr 1fr;grid-template-areas:"w" "c" "m"}
  #dashboard[data-layout=camera]{grid-template-rows:1.4fr auto 1fr;grid-template-areas:"c" "w" "m"}
  #dashboard[data-layout=map]{grid-template-rows:1.4fr auto 1fr;grid-template-areas:"m" "w" "c"}
- #dashboard[data-layout] #wx{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:auto 1fr auto;gap:6px 14px;grid-template-areas:"head radar" "obs mini" "obs stamp";min-height:20dvh}
+ #dashboard[data-layout] #nwsCard{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:auto 1fr auto;gap:6px 14px;grid-template-areas:"head radar" "obs mini" "obs stamp";min-height:20dvh}
 }
 @media(min-width:1800px) and (min-height:900px),(min-width:1000px) and (min-height:1600px){
  :root{--u:clamp(1px,min(.052vw,.091vh),2.1px)}
@@ -1542,9 +1649,9 @@ try{el('openMap').onclick()}finally{mountingDashboard=false}
  #town,#count,#mapWidget #inlineRadar,#presets strong,#miniStamp,#miniStamp a,#wxNow time,#wxNow a,#source,#date,#strip small{font-size:calc(12 * var(--u))}
  #displaySettings{width:auto}
  #presets button,#tools button,#tools select,#tools span,#screenMode,#dashboard #provider,#dashboard #openMap,#dashboard #openGrid,#dashboard #homeType,#dashboard #bearing,#dashboard #radarOpen,#displaySettings #theme,#displaySettings #placeButton,#radarDialog button,#radarDialog footer,#atlas #views button,#atlas #mapType,#atlas #find,#atlas #list button,#dashboard #wxNow,#headline{font-size:calc(14 * var(--u))}
- #presets button,#tools button,#tools select,#screenMode,#displaySettings #theme,#displaySettings #placeButton,#dashboard #cameraWidget aside button,#dashboard #mapWidget button,#dashboard #wx #radarOpen,#dashboard #homeType,#dashboard #bearing,#dashboard #provider,#radarDialog button,#atlas #views button,#atlas #mapType{height:calc(32 * var(--u));border-radius:calc(10 * var(--u));padding-inline:calc(10 * var(--u))}
+ #presets button,#tools button,#tools select,#screenMode,#displaySettings #theme,#displaySettings #placeButton,#dashboard #cameraWidget aside button,#dashboard #mapWidget button,#dashboard #nwsCard #radarOpen,#dashboard #homeType,#dashboard #bearing,#dashboard #provider,#radarDialog button,#atlas #views button,#atlas #mapType{height:calc(32 * var(--u));border-radius:calc(10 * var(--u));padding-inline:calc(10 * var(--u))}
  #dashboard #cameraWidget aside button:not(#openGrid),.hero form button{width:calc(34 * var(--u));height:calc(34 * var(--u));font-size:calc(20 * var(--u));padding:0}
- #presets svg,#screenMode svg,#dashboard #openMap svg,#wx #radarOpen svg{width:calc(19 * var(--u));height:calc(16 * var(--u))}
+ #presets svg,#screenMode svg,#dashboard #openMap svg,#nwsCard #radarOpen svg{width:calc(19 * var(--u));height:calc(16 * var(--u))}
  #dashboard h2,#dashboard #cams,#atlas h2,#radarTitle,#tools strong{font-size:calc(18 * var(--u))}
  #dashboard #wxNow{padding:calc(12 * var(--u))}
  #wxNow .reading strong{font-size:calc(40 * var(--u))}
@@ -1624,7 +1731,7 @@ body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;heigh
 #dashboard[data-layout=custom] #cameraWidget #player{flex:1;height:0;min-height:145px;aspect-ratio:auto}
 #dashboard[data-layout=custom] #mapSlot{min-height:154px}
 #dashboard[data-layout=custom] #miniMap{flex:1 0 130px;min-height:130px}
-#dashboard[data-layout=custom] #wx>*:not(#miniMap){flex:none}
+#dashboard[data-layout=custom] #nwsCard>*:not(#miniMap){flex:none}
 #dashboard[data-layout=custom] .noteWidget input{font-weight:650;font-size:18px;color:inherit;padding:4px}
 .noteWidget textarea{width:100%;resize:none;color:inherit;background:transparent;font:inherit;line-height:1.55;flex:1;border:none;border-top:1px solid #829b9040;padding:10px 4px;margin-top:6px}
 #dashboard:not([data-layout=custom]) .noteWidget{display:none}
@@ -1645,7 +1752,7 @@ body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;heigh
 #dashboard section:has(.widgetEdge:hover) .widgetRemove,#dashboard .widgetRemove:hover,#dashboard .widgetRemove:focus-visible,#dashboard section:hover .widgetCorner,#dashboard .widgetCorner:focus-visible{opacity:1;pointer-events:auto}
 #dashboard .widgetRemove{top:0;right:0;transform:translateY(-1px)}
 #dashboard section:hover .widgetRemove{opacity:1;pointer-events:auto}
-#dashboard section header,#dashboard #wx>.row{padding-right:24px}
+#dashboard section header,#dashboard #nwsCard>.row{padding-right:24px}
 #dashboard .noteWidget input{padding-right:25px!important}
 #dashboard>section.moving{z-index:50;box-shadow:0 12px 30px #102f3838;cursor:grabbing}
 #dashboard.dragging,#dashboard.dragging *{user-select:none;cursor:grabbing}
@@ -1661,7 +1768,7 @@ body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;heigh
 <script>
 (()=>{
 const grid=el('dashboard'),tools=el('widgetTools'),pick=el('addChoice'),mine=el('myWidgets');
-const names={wx:'Weather',cameraWidget:'Cameras',mapWidget:'Map',radarWidget:'Weather Radar',attModem:'ATT Modem'},key='homepageWidgets.v2';
+const names={mesonet:'Mesonet',nwsCard:'National Weather Service',cameraWidget:'Cameras',mapWidget:'Map',radarWidget:'Weather Radar',attModem:'ATT Modem'},key='homepageWidgets.v2';
 const cards=new Map(Object.keys(names).map(id=>[id,el(id)]));
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),gap=8;
 let stored=null,custom=false,drag=null,timer,placed=[],prevWidth=0;
@@ -1671,14 +1778,15 @@ function valid(list){
 }
 try{
  const v=JSON.parse(localStorage.getItem(key)),old=JSON.parse(localStorage.getItem('homepageWidgets.v1'));
+ for(const list of [v?.list,old])if(Array.isArray(list))for(const x of list)if(x.id==='wx')x.id=localStorage.getItem('wx-'+activeZip)==='nws'||!inOklahoma?'nwsCard':'mesonet';
  if(v&&v.width>0&&valid(v.list)&&v.list.every(x=>Number.isFinite(x.x)&&Number.isFinite(x.y)))stored=v;
  else if(valid(old)){
   const width=grid.clientWidth;
   stored={width,list:old.map(x=>({...x,x:0,y:0,w:(width+10)*x.w/12-10,h:x.h*40-10}))}
  }
 }catch{}
-if(stored&&!stored.separateRadar&&stored.list.some(x=>x.id==='wx')&&!stored.list.some(x=>x.id==='radarWidget')){
- const wx=stored.list.find(x=>x.id==='wx');
+if(stored&&!stored.separateRadar&&stored.list.some(x=>['mesonet','nwsCard'].includes(x.id))&&!stored.list.some(x=>x.id==='radarWidget')){
+ const wx=stored.list.find(x=>['mesonet','nwsCard'].includes(x.id));
  const height=Math.max(260,wx.h-340);
  wx.h=Math.min(340,wx.h);
  stored.list.push({id:'radarWidget',x:wx.x,y:wx.y+wx.h+8,w:wx.w,h:height});
@@ -1700,7 +1808,7 @@ function constrain(a,width){
  const scale=Math.max(1,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u'))||1);
  const min=a.id==='cameraWidget'?335:a.id==='mapWidget'?300:250;
  a.w=width<650?width:clamp(Math.round(a.w),Math.min(width,Math.ceil(min*scale)),width);
- a.h=clamp(Math.round(a.h),a.id==='wx'?300:a.id==='attModem'?320:a.id==='cameraWidget'?310:a.id==='mapWidget'||a.id==='radarWidget'?245:145,8000);
+ a.h=clamp(Math.round(a.h),['mesonet','nwsCard'].includes(a.id)?300:a.id==='attModem'?320:a.id==='cameraWidget'?310:a.id==='mapWidget'||a.id==='radarWidget'?245:145,8000);
  a.x=clamp(Math.round(a.x),0,width-a.w);a.y=Math.max(0,Math.round(a.y));
  return a
 }
@@ -1882,7 +1990,7 @@ mine.onclick=()=>{render();save()};
 window.addEventListener('restorecamera',()=>{if(custom&&el('cameraWidget').hidden)add('cameraWidget')});
 document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
  custom=false;mine.setAttribute('aria-pressed','false');el('emptyWidgets').hidden=true;
- for(const [id,c] of cards)visible(id,c,!!names[id]&&id!=='attModem');
+ for(const [id,c] of cards)visible(id,c,!!names[id]&&id!=='attModem'&&(id!=='mesonet'||inOklahoma)&&(id!=='nwsCard'||!inOklahoma));
  options()
 }));
 new ResizeObserver(()=>{if(grid.clientWidth!==prevWidth)fitScreen()}).observe(grid);
@@ -1890,10 +1998,10 @@ mine.hidden=!stored;
 try{if(stored&&localStorage.homepageLayout==='custom')render()}catch{}
 })();
 </script><style>
-#dashboard[data-layout] #wx{display:flex;flex-direction:column;gap:0;min-height:0;overflow:auto}
-#dashboard #wx>.row{margin-bottom:6px;flex:none}
+#dashboard[data-layout] #nwsCard{display:flex;flex-direction:column;gap:0;min-height:0;overflow:auto}
+#dashboard #nwsCard>.row{margin-bottom:6px;flex:none}
 #dashboard #wxContent{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}
-#dashboard #wx[data-wide] #wxContent{grid-template-columns:minmax(230px,1fr) minmax(230px,1fr)}
+#dashboard #nwsCard[data-wide] #wxContent{grid-template-columns:minmax(230px,1fr) minmax(230px,1fr)}
 #wxForecast{min-width:0}
 #dashboard #wxContent [hidden]{display:none}
 #forecastHeading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.82em;margin:5px 0}
@@ -1946,4 +2054,46 @@ try{if(stored&&localStorage.homepageLayout==='custom')render()}catch{}
  #dashboard[data-layout=map]{grid-template-areas:"m" "r" "w" "c"}
  #dashboard:not([data-layout=custom]) #radarWidget{min-height:300px}
 }
+#dashboard #mesonet{grid-area:w;overflow:auto;min-width:0;min-height:0;font-variant-numeric:tabular-nums}
+#dashboard[data-layout=custom] #mesonet{grid-area:auto}
+#mesonet header{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:0 0 7px}
+#mesonet h2{font-size:17px}
+#mesoMode{font:600 12px system-ui;padding:5px 6px;border-radius:9px;color:#164e43;background:#daefe6;max-width:100%}
+[data-night] #mesoMode{color:#e1f7ed;background:#294842}
+#msBody{font:13px/1.35 system-ui;letter-spacing:0;container-type:inline-size}
+#msBody a{text-decoration:underline;text-underline-offset:2px}
+.msInfo{background:#e0f0eb;color:#123d38;border-radius:11px;padding:11px}
+[data-night] .msInfo{background:#153934;color:#edf9f5}
+.msInfo .reading{display:flex;align-items:center;gap:14px;margin:6px 0}
+.msInfo .reading span{color:inherit}
+.msInfo dl{display:grid;grid-template-columns:1fr auto;gap:4px 6px;border-top:1px solid #739b933f;padding-top:7px;margin:6px 0}
+.msInfo dd{margin:0;font-weight:650;text-align:right}
+.msInfo time,#msBody small{font-size:12px}
+.msGrid{display:grid;gap:8px}
+.msPlot{padding:9px;border:1px solid #78978f50;border-radius:10px;align-content:center}
+.msPlot svg{display:block;width:100%;max-height:245px}
+.msPeriods{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr))}
+.msPeriods article{display:grid;align-content:start;gap:3px;background:#7092891a;border-radius:9px;padding:8px}
+.msPeriods b,.msTitle{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.msTitle{margin:10px 0 6px;font-weight:600}
+.msPeriods small{opacity:.86}
+@container(min-width:545px){.msGrid:has(.msPlot){grid-template-columns:1fr 1.2fr}.msGrid:has(.msFire){grid-template-columns:1fr 1fr}}
+@container(max-width:320px){.msPeriods article{grid-template-columns:1fr}.msPeriods b{font-size:12px}}
+#dashboard #nwsCard h2{font-size:16px}
+#dashboard #nwsCard>.row{flex-wrap:wrap}
+#dashboard #nwsCard #wxNow{background:#e4eff9;color:#183c56}
+#dashboard #nwsCard #wxNow :is(a,time,dt,span){color:inherit}
+[data-night] #dashboard #nwsCard #wxNow{background:#183448;color:#ebf6ff}
+#dashboard #nwsCard #wxNow dl{border-color:#7c97a644}
+
+#dashboard #mesonet header{min-height:0;height:auto;padding-bottom:0;align-items:center}
+#dashboard #msBody b,#dashboard #msBody small{background:none;text-transform:none;letter-spacing:0;padding:0;font-size:inherit;color:inherit}
+#dashboard #msBody small{font-size:12px}
+#dashboard #msBody .msPlot svg{position:static;display:block;inset:auto;transform:none;width:100%;height:auto;max-height:245px;margin:6px auto}
+#dashboard .msPlot b{display:block}
+#dashboard #msBody .msPlot{min-width:0}
+#dashboard:not([data-layout=custom]) #mesonet{max-height:max(320px,47vh)}
+
+#dashboard #mesonet header{flex:none;min-height:30px}
+#dashboard #mesonet #msBody{flex:none;width:100%}
 </style></html>
