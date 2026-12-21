@@ -37,7 +37,7 @@ html[data-night] #zipForm input{color:inherit}
 <button data-preset="columns" aria-pressed="true"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h5v16H1z M8 1h7v16H8z M17 1h6v16h-6z"/></svg>Columns</button>
 <button data-preset="camera" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h15v9H1z M18 1h5v9h-5z M1 12h22v5H1z"/></svg>Cameras first</button>
 <button data-preset="map" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h6v16H1z M9 1h14v9H9z M9 12h14v5H9z"/></svg>Map first</button>
-<button id="myWidgets" hidden aria-pressed="false">My layout</button><button id="addMenu" aria-controls="widgetTools" aria-expanded="false">+ Add widget</button><div id="pageNav" role="group" aria-label="Dashboards"><span id="pageNumber" role="status" aria-live="polite">1 / 1</span><button id="pageLeft" aria-label="Previous dashboard" title="Previous dashboard" disabled>‹</button><button id="pageRight" aria-label="Next dashboard" title="Next dashboard" disabled>›</button><button id="pageNew" aria-label="New dashboard" title="New dashboard">+</button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div></div>
+<button id="myWidgets" hidden aria-pressed="false">My layout</button><button id="addMenu" aria-controls="widgetTools" aria-expanded="false">+ Add widget</button><div id="pageNav" role="group" aria-label="Dashboards"><span id="pageNumber" role="status" aria-live="polite">1 / 1</span><label id="gridLabel"><span>Grid</span><select id="gridSize" aria-label="Grid size" title="Snap widgets to a grid on this dashboard. Sizes include the 8 px gutter."><option value="0">Off</option><option value="8">8 px</option><option value="16">16 px</option><option value="24">24 px</option><option value="32">32 px</option><option value="48">48 px</option><option value="64">64 px</option></select></label><button id="pageLeft" aria-label="Previous dashboard" title="Previous dashboard" disabled>‹</button><button id="pageRight" aria-label="Next dashboard" title="Next dashboard" disabled>›</button><button id="pageNew" aria-label="New dashboard" title="New dashboard">+</button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div></div>
 <div id="widgetTools" hidden><select id="addChoice" aria-label="Widget to add"></select><button id="addWidget">Add</button><span>Drag an edge to move a widget or the lower-right corner to resize it.</span></div><div id="emptyWidgets" hidden><button id="startWidgets">Add your first widget</button></div><div role="status" id="widgetMessage"></div><div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
 <header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
 <div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
@@ -1764,6 +1764,13 @@ body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;heigh
  #presets #addMenu,#presets #myWidgets{grid-row:2;grid-column:span 2;height:32px;font-size:13px}
  #presets #screenMode{grid-row:1;grid-column:5}
 }
+#gridLabel{display:inline-flex;align-items:center;gap:6px;font:600 calc(13 * var(--u,1px)) system-ui;margin:0 6px 0 0}
+#gridSize{width:auto;height:calc(32 * var(--u,1px));font:inherit;border-radius:9px;padding:0 5px;color:inherit;background:#739b9321;border:1px solid #739b9366;cursor:pointer}
+#gridSize option{background:white;color:#143e37}
+[data-night] #gridSize option{background:#1b3432;color:#ebf8f2}
+#dashboard.snapGrid.dragging::after{content:"";position:absolute;inset:0;min-height:50vh;z-index:60;pointer-events:none;background-image:linear-gradient(to right,var(--guide) 1px,transparent 1px),linear-gradient(to bottom,var(--guide) 1px,transparent 1px);background-size:var(--snap-step) var(--snap-step);--guide:rgba(21,116,98,.20)}
+[data-night] #dashboard.snapGrid.dragging::after{--guide:rgba(164,242,218,.19)}
+@media(max-width:480px){#presets #pageNav #screenMode span,#gridLabel span{display:none}#pageNav{gap:3px}#gridLabel{margin:0}#presets #pageNav button:not(#screenMode){width:30px}}
 #pageNav{margin-left:auto;display:flex;align-items:center;gap:4px;flex:none}
 #presets #pageNav button:not(#screenMode){width:2em;padding:0;font-size:calc(17 * var(--u,1px));line-height:1}
 #pageNav button:disabled{opacity:.46;cursor:default}
@@ -1803,8 +1810,28 @@ if(stored&&!stored.separateRadar&&stored.list.some(x=>['mesonet','nwsCard'].incl
  stored.list.push({id:'radarWidget',x:wx.x,y:wx.y+wx.h+8,w:wx.w,h:height});
  stored.separateRadar=true
 }
+const gridSelect=el('gridSize');
+let pitch=0;
+function setGrid(value){
+ pitch=[0,8,16,24,32,48,64].includes(value)?value:0;
+ gridSelect.value=String(pitch);
+ grid.classList.toggle('snapGrid',pitch>0);
+ grid.style.setProperty('--snap-step',(pitch||1)+'px');
+}
+gridSelect.onchange=()=>{
+ finish(false);setGrid(Number(gridSelect.value));
+ if(custom)fitScreen();
+ save(grid.dataset.layout)
+};
+function snap(n,round=Math.round){return pitch?round(n/pitch)*pitch:Math.round(n)}
+function span(n,min,max){
+ if(!pitch)return clamp(Math.round(n),min,max);
+ const lower=snap(min+gap,Math.ceil)-gap;
+ const upper=snap(max+gap,Math.floor)-gap;
+ return lower>upper?max:clamp(snap(n+gap)-gap,lower,upper)
+}
 const dashboardKey='homepageDashboards.v1';
-let pages=[{layout:grid.dataset.layout,widgets:stored,mode:msMode.value}],current=0;
+let pages=[{layout:grid.dataset.layout,widgets:stored,mode:msMode.value,pitch:stored?0:16}],current=0;
 try{
  if(stored&&localStorage.homepageLayout==='custom')pages[0].layout='custom';
  const saved=JSON.parse(localStorage.getItem(dashboardKey));
@@ -1816,7 +1843,7 @@ try{
  }
 }catch{}
 function save(layout='custom'){
- Object.assign(pages[current],{layout,widgets:stored,mode:msMode.value});
+ Object.assign(pages[current],{layout,pitch,widgets:stored,mode:msMode.value});
  try{localStorage.setItem(dashboardKey,JSON.stringify({current,pages}))}
  catch{message('Browser storage unavailable. Changes are temporary.')}
 }
@@ -1825,7 +1852,7 @@ function openDashboard(index){
  tools.hidden=true;el('addMenu').setAttribute('aria-expanded','false');
  for(const [id,card] of cards)if(!names[id]){card.remove();cards.delete(id)}
  current=index;
- const page=pages[current];
+ const page=pages[current];setGrid(page.pitch??(page.widgets?0:16));
  stored=page.widgets;mine.hidden=!stored;
  msMode.value=page.mode||'auto';if(!msMode.value)msMode.value='auto';
  el('pageNumber').textContent=(current+1)+' / '+pages.length;
@@ -1842,7 +1869,7 @@ function openDashboard(index){
 el('pageLeft').onclick=()=>openDashboard((current+pages.length-1)%pages.length);
 el('pageRight').onclick=()=>openDashboard((current+1)%pages.length);
 el('pageNew').onclick=()=>{
- pages.push({layout:'custom',mode:'auto',widgets:{width:Math.max(1,grid.clientWidth),list:[],separateRadar:true}});
+ pages.push({layout:'custom',pitch,mode:'auto',widgets:{width:Math.max(1,grid.clientWidth),list:[],separateRadar:true}});
  openDashboard(pages.length-1);
  el('startWidgets').focus({preventScroll:true})
 };
@@ -1861,9 +1888,9 @@ function snapshot(){
 function constrain(a,width){
  const scale=Math.max(1,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u'))||1);
  const min=a.id==='cameraWidget'?335:a.id==='mapWidget'?300:250;
- a.w=width<650?width:clamp(Math.round(a.w),Math.min(width,Math.ceil(min*scale)),width);
- a.h=clamp(Math.round(a.h),['mesonet','nwsCard'].includes(a.id)?300:a.id==='attModem'?320:a.id==='cameraWidget'?310:a.id==='mapWidget'||a.id==='radarWidget'?245:145,8000);
- a.x=clamp(Math.round(a.x),0,width-a.w);a.y=Math.max(0,Math.round(a.y));
+ a.w=width<650?width:span(a.w,Math.min(width,Math.ceil(min*scale)),width);
+ a.h=span(a.h,['mesonet','nwsCard'].includes(a.id)?300:a.id==='attModem'?320:a.id==='cameraWidget'?310:a.id==='mapWidget'||a.id==='radarWidget'?245:145,8000);
+ a.x=clamp(snap(a.x),0,snap(width-a.w,Math.floor));a.y=Math.max(0,snap(a.y));
  return a
 }
 function intersects(a,b){return a.x<b.x+b.w+gap&&b.x<a.x+a.w+gap&&a.y<b.y+b.h+gap&&b.y<a.y+a.h+gap}
@@ -1877,10 +1904,10 @@ function pack(list,width,priority,old){
  const blocked=[];
  for(const a of rest){if(free(a))fixed.push(a);else blocked.push(a)}
  for(const a of blocked){
-   if(old&&free({...a,x:old.x,y:old.y})){a.x=old.x;a.y=old.y}
+   if(old&&free({...a,x:snap(old.x),y:snap(old.y)})){a.x=snap(old.x);a.y=snap(old.y)}
    else{
-     const xs=new Set([0,a.x,width-a.w]),ys=new Set([0,a.y]);
-     for(const b of fixed){xs.add(b.x+b.w+gap);xs.add(b.x-a.w-gap);ys.add(b.y+b.h+gap);ys.add(b.y-a.h-gap)}
+     const xs=new Set([0,a.x,snap(width-a.w,Math.floor)]),ys=new Set([0,a.y]);
+     for(const b of fixed){xs.add(snap(b.x+b.w+gap,Math.ceil));xs.add(snap(b.x-a.w-gap,Math.floor));ys.add(snap(b.y+b.h+gap,Math.ceil));ys.add(snap(b.y-a.h-gap,Math.floor))}
      let best=Infinity,pos;
      for(const y of ys)for(const x of xs){
        const d=Math.hypot(a.x-x,a.y-y);
@@ -1975,7 +2002,7 @@ function controls(card,id){
      const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
      if(!dir||drag)return;
      e.preventDefault();
-     const {list,item,old}=start(id),step=e.shiftKey?48:12;
+     const {list,item,old}=start(id),step=(pitch||12)*(e.shiftKey?4:1);
      item[resizing?'w':'x']+=dir[0]*step;item[resizing?'h':'y']+=dir[1]*step;
      commit(list,id,old);message(resizing?item.w+' × '+item.h:label+' moved')
    }
