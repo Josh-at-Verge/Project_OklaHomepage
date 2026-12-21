@@ -37,8 +37,8 @@ html[data-night] #zipForm input{color:inherit}
 <button data-preset="columns" aria-pressed="true"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h5v16H1z M8 1h7v16H8z M17 1h6v16h-6z"/></svg>Columns</button>
 <button data-preset="camera" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h15v9H1z M18 1h5v9h-5z M1 12h22v5H1z"/></svg>Cameras first</button>
 <button data-preset="map" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h6v16H1z M9 1h14v9H9z M9 12h14v5H9z"/></svg>Map first</button>
-<button id="myWidgets" hidden aria-pressed="false">My layout</button><button id="addMenu" aria-controls="widgetTools" aria-expanded="false">+ Add widget</button><div id="pageNav" role="group" aria-label="Dashboards"><span id="pageNumber" role="status" aria-live="polite">1 / 1</span><label id="gridLabel"><span>Grid</span><select id="gridSize" aria-label="Grid size" title="Snap widgets to a grid on this dashboard. Sizes include the 8 px gutter."><option value="0">Off</option><option value="8">8 px</option><option value="16">16 px</option><option value="24">24 px</option><option value="32">32 px</option><option value="48">48 px</option><option value="64">64 px</option></select></label><button id="pageLeft" aria-label="Previous dashboard" title="Previous dashboard" disabled>‹</button><button id="pageRight" aria-label="Next dashboard" title="Next dashboard" disabled>›</button><button id="pageNew" aria-label="New dashboard" title="New dashboard">+</button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div></div>
-<div id="widgetTools" hidden><select id="addChoice" aria-label="Widget to add"></select><button id="addWidget">Add</button><span>Drag an edge to move a widget or the lower-right corner to resize it.</span></div><div id="emptyWidgets" hidden><button id="startWidgets">Add your first widget</button></div><div role="status" id="widgetMessage"></div><div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
+<button id="myWidgets" hidden aria-pressed="false">My layout</button><select id="addChoice" aria-label="Add widget" title="Choose a widget to add to this dashboard"><option value="" disabled selected>Widgets</option></select><div id="pageNav" role="group" aria-label="Dashboards"><span id="pageNumber" role="status" aria-live="polite">1 / 1</span><label id="gridLabel"><span>Grid</span><select id="gridSize" aria-label="Grid size" title="Snap widgets to a grid on this dashboard. Sizes include the 8 px gutter."><option value="0">Off</option><option value="8">8 px</option><option value="16">16 px</option><option value="24">24 px</option><option value="32">32 px</option><option value="48">48 px</option><option value="64">64 px</option></select></label><button id="pageLeft" aria-label="Previous dashboard" title="Previous dashboard" disabled>‹</button><button id="pageRight" aria-label="Next dashboard" title="Next dashboard" disabled>›</button><button id="pageNew" aria-label="New dashboard" title="New dashboard">+</button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div></div>
+<div id="emptyWidgets" hidden>Choose a widget from the <strong>Widgets</strong> dropdown to start this dashboard.</div><div role="status" id="widgetMessage"></div><div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
 <header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
 <div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
 <iframe id="player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
@@ -1719,10 +1719,10 @@ document.addEventListener('fullscreenchange',sync);
 sync();
 })();
 </script><style>
-#presets [hidden],#dashboard>section[hidden],.wallMode #widgetTools,.wallMode #emptyWidgets,#emptyWidgets[hidden],#widgetTools[hidden]{display:none!important}
-#presets #addMenu,#emptyWidgets button,#widgetTools button{background:#156353;color:white;border-radius:9px;width:auto;padding:0 12px;height:32px;font:600 13px system-ui}
-#widgetTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0 0;font-size:13px}
-#widgetTools select{font:600 14px system-ui;color:inherit;background:#829b9025;border-radius:8px;height:32px;padding:0 9px}
+#presets [hidden],#dashboard>section[hidden],.wallMode #emptyWidgets,#emptyWidgets[hidden]{display:none!important}
+#presets #addChoice{background:#156353;color:white;border-radius:9px;border:0;padding:0 8px;width:calc(108 * var(--u,1px));max-width:100%;height:calc(32 * var(--u,1px));font:600 calc(13 * var(--u,1px)) system-ui;cursor:pointer}
+#addChoice option{background:white;color:#15372f}#addChoice option:disabled{color:#677771}
+[data-night] #addChoice option{background:#1b3432;color:#ebf8f2}[data-night] #addChoice option:disabled{color:#a4b6b1}
 #emptyWidgets{text-align:center;padding:36px 10px}
 #dashboard{position:relative}
 body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;height:var(--extent)}
@@ -1761,7 +1761,7 @@ body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;heigh
 #widgetMessage:empty{display:none}
 @media(hover:none){#dashboard .widgetRemove,#dashboard .widgetCorner{opacity:1;pointer-events:auto}.widgetEdge.top{height:16px}#dashboard>section{padding-top:18px}}
 @media(max-width:770px){
- #presets #addMenu,#presets #myWidgets{grid-row:2;grid-column:span 2;height:32px;font-size:13px}
+ #presets #addChoice,#presets #myWidgets{grid-row:2;grid-column:span 2;height:32px;font-size:13px}
  #presets #screenMode{grid-row:1;grid-column:5}
 }
 #gridLabel{display:inline-flex;align-items:center;gap:6px;font:600 calc(13 * var(--u,1px)) system-ui;margin:0 6px 0 0}
@@ -1785,7 +1785,7 @@ body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;heigh
 </style>
 <script>
 (()=>{
-const grid=el('dashboard'),tools=el('widgetTools'),pick=el('addChoice'),mine=el('myWidgets');
+const grid=el('dashboard'),pick=el('addChoice'),mine=el('myWidgets');
 const names={mesonet:'Mesonet',nwsCard:'National Weather Service',cameraWidget:'Cameras',mapWidget:'Map',radarWidget:'Weather Radar',attModem:'ATT Modem'},key='homepageWidgets.v2';
 const cards=new Map(Object.keys(names).map(id=>[id,el(id)]));
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),gap=8;
@@ -1849,7 +1849,7 @@ function save(layout='custom'){
 }
 function openDashboard(index){
  finish(false);
- tools.hidden=true;el('addMenu').setAttribute('aria-expanded','false');
+
  for(const [id,card] of cards)if(!names[id]){card.remove();cards.delete(id)}
  current=index;
  const page=pages[current];setGrid(page.pitch??(page.widgets?0:16));
@@ -1871,7 +1871,7 @@ el('pageRight').onclick=()=>openDashboard((current+1)%pages.length);
 el('pageNew').onclick=()=>{
  pages.push({layout:'custom',pitch,mode:'auto',widgets:{width:Math.max(1,grid.clientWidth),list:[],separateRadar:true}});
  openDashboard(pages.length-1);
- el('startWidgets').focus({preventScroll:true})
+ pick.focus({preventScroll:true})
 };
 msMode.addEventListener('change',()=>save(grid.dataset.layout));
 
@@ -1957,9 +1957,13 @@ function visible(id,c,on){
  if(id==='mapWidget'&&on)requestAnimationFrame(()=>{map?.resize();filterList()})
 }
 function options(){
- pick.replaceChildren();
- for(const id of Object.keys(names))if(cards.get(id).hidden)pick.add(new Option(names[id],id));
- pick.add(new Option('Notes','note'))
+ const prompt=new Option('Widgets','',true,true);prompt.disabled=true;pick.replaceChildren(prompt);
+ for(const [id,name] of Object.entries(names)){
+   const present=!cards.get(id).hidden;
+   const option=new Option(name+(present?' (added)':''),id);
+   option.disabled=present;pick.add(option)
+ }
+ pick.add(new Option('Notes','note'));pick.selectedIndex=0
 }
 function render(){
  custom=true;grid.dataset.layout='custom';mine.hidden=false;mine.setAttribute('aria-pressed','true');
@@ -2059,14 +2063,14 @@ function add(type){
  if(list.some(a=>a.id===id))return;
  list.push({id,x:0,y:0,w:Math.min(grid.clientWidth,Math.max(370,Math.round(grid.clientWidth*.32))),h:type==='note'?240:510});
  commit(list);
- tools.hidden=true;el('addMenu').setAttribute('aria-expanded','false');
+
  const c=cards.get(id);c.scrollIntoView({block:'nearest'});
  if(type==='note')c.querySelector('input').focus()
 }
 for(const [id,c] of cards)controls(c,id);
-el('addMenu').onclick=()=>{tools.hidden=!tools.hidden;el('addMenu').setAttribute('aria-expanded',String(!tools.hidden));if(!tools.hidden){options();pick.focus()}};
-el('startWidgets').onclick=()=>{tools.hidden=false;options();el('addMenu').setAttribute('aria-expanded','true');pick.focus()};
-el('addWidget').onclick=()=>add(pick.value);
+pick.onchange=()=>{const type=pick.value;pick.selectedIndex=0;if(type)add(type)};
+window.addEventListener('zipchange',options);
+
 mine.onclick=()=>{render();save()};
 window.addEventListener('restorecamera',()=>{if(custom&&el('cameraWidget').hidden)add('cameraWidget')});
 document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
