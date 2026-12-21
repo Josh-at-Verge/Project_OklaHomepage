@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "ATT Modem",
+  "version": "1.0.0",
+  "description": "Show local BGW320 gateway statistics in the Project Homepage ATT Modem widget.",
+  "host_permissions": ["http://192.168.1.254/*"],
+  "background": {"service_worker": "worker.js"},
+  "content_scripts": [{
+    "matches": [
+      "https://josh-at-verge.github.io/Project_OklaHomepage/*",
+      "file:///*/Ver.02.html",
+      "file:///*/index.html"
+    ],
+    "js": ["widget.js"],
+    "run_at": "document_idle",
+    "all_frames": false
+  }]
+}
