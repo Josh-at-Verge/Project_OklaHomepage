@@ -809,33 +809,70 @@ nowBox.replaceChildren(site,row,list,stamp);sizeForecast()
 let forecastPeriods=[],forecastStatus='Loading forecast…';
 const weatherCard=el('nwsCard'),forecastRows=el('forecastRows');
 function sizeForecast(){
- if(!weatherCard.clientWidth)return;
- const unit=Math.max(1,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u'))||1);
- const w=weatherCard.clientWidth/unit;
- const fixed=el('dashboard').dataset.layout==='custom';
- const h=fixed?weatherCard.clientHeight/unit:Math.min(650,Math.max(350,innerHeight/unit*.46));
- const wide=w>=555;
+ const content=el('wxContent'),forecast=el('wxForecast');
+ if(!weatherCard.clientWidth||!content.clientHeight)return;
+ const unit=Math.max(1,parseFloat(getComputedStyle(el('gridSize')).height)/32||1);
+ const w=content.clientWidth/unit,h=content.clientHeight/unit,wide=w>=548;
  weatherCard.toggleAttribute('data-wide',wide);
- const extras=wide||h>=500?3:h>=400?1:0;
- nowBox.querySelectorAll('[data-detail]').forEach(n=>n.hidden=Number(n.dataset.detail)>extras);
- const columns=Math.max(1,Math.min(3,Math.floor((wide?w/2:w)/245)));
- const room=wide?h-102:h-305-extras*22;
- const count=Math.min(14,columns*Math.max(1,Math.floor(room/68)));
+ weatherCard.toggleAttribute('data-mid',w<790);
+ weatherCard.toggleAttribute('data-compact',h<385);
+ const details=[...nowBox.querySelectorAll('[data-detail]')];
+ details.forEach(n=>n.hidden=true);
+ const columns=Math.max(1,Math.min(4,Math.floor(forecast.clientWidth/(unit*196))));
  forecastRows.style.setProperty('--fcColumns',columns);
  forecastRows.replaceChildren();
- el('forecastLabel').textContent=count?'NWS forecast':'';
- if(!count)return;
- if(!forecastPeriods.length){forecastRows.textContent=forecastStatus;return}
- for(const p of forecastPeriods.slice(0,count)){
+ el('forecastLabel').textContent='NWS forecast';
+ if(!forecastPeriods.length)forecastRows.textContent=forecastStatus;
+ for(const p of forecastPeriods.slice(0,14)){
    const row=element('article','');
    const precip=p.probabilityOfPrecipitation?.value;
    const line=[p.shortForecast,Number.isFinite(precip)&&precip>0?precip+'% precip.':''].filter(Boolean).join(' · ');
    row.append(element('strong',p.name),element('em',p.temperature+'°'+p.temperatureUnit),element('span',line));
-   if(h>=640&&w>=420)row.append(element('p',p.windDirection+' '+p.windSpeed));
+   if(h>=520&&w>=420)row.append(element('p',p.windDirection+' '+p.windSpeed));
    row.title=p.detailedForecast||line;forecastRows.append(row)
  }
+ const limit=content.getBoundingClientRect().bottom+0.5;
+ const first=forecastRows.firstElementChild||forecast;
+ for(let i=0;i<details.length;i+=2){
+  const pair=details.slice(i,i+2);
+  pair.forEach(n=>n.hidden=false);
+  if(nowBox.getBoundingClientRect().bottom>limit||(!wide&&first.getBoundingClientRect().bottom>limit)){
+   pair.forEach(n=>n.hidden=true);break
+  }
+ }
+ const rows=[...forecastRows.children];
+ const cut=rows.findIndex(row=>row.getBoundingClientRect().bottom>limit);
+ if(cut>=0)rows.slice(cut).forEach(row=>row.remove());
+ if(!forecastRows.children.length&&forecastPeriods.length)el('forecastLabel').textContent='Full forecast';
 }
-new ResizeObserver(sizeForecast).observe(weatherCard);
+new ResizeObserver(sizeForecast).observe(el('wxContent'));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function requestForecast(info,seq,silent){
  if(!silent){forecastPeriods=[];forecastStatus='Loading forecast…';sizeForecast()}
  info.then(p=>nws(p.forecast)).then(data=>{
@@ -1731,7 +1768,7 @@ body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;heigh
 #dashboard[data-layout=custom] #cameraWidget #player{flex:1;height:0;min-height:145px;aspect-ratio:auto}
 #dashboard[data-layout=custom] #mapSlot{min-height:154px}
 #dashboard[data-layout=custom] #miniMap{flex:1 0 130px;min-height:130px}
-#dashboard[data-layout=custom] #nwsCard>*:not(#miniMap){flex:none}
+
 #dashboard[data-layout=custom] .noteWidget input{font-weight:650;font-size:18px;color:inherit;padding:4px}
 .noteWidget textarea{width:100%;resize:none;color:inherit;background:transparent;font:inherit;line-height:1.55;flex:1;border:none;border-top:1px solid #829b9040;padding:10px 4px;margin-top:6px}
 #dashboard:not([data-layout=custom]) .noteWidget{display:none}
@@ -1885,11 +1922,41 @@ function snapshot(){
    return {...stored?.list.find(v=>v.id===id),id,x:Math.round(b.left-base.left),y:Math.round(b.top-base.top),w:Math.round(b.width),h:Math.round(b.height)}
  }).sort((a,b)=>a.y-b.y||a.x-b.x)
 }
+// Minimum, medium, large and extra-large dimensions, before snapping.
+const widgetSizes={
+ nwsCard:[[320,400],[620,424],[872,536],[1160,700]],
+ mesonet:[[304,284],[440,520],[784,640],[1064,720]],
+ cameraWidget:[[392,360],[576,468],[824,608],[1160,800]],
+ mapWidget:[[376,308],[536,448],[792,584],[1120,760]],
+ radarWidget:[[344,284],[504,412],[744,552],[1048,728]],
+ attModem:[[336,536],[424,576],[568,616],[744,704]],
+ note:[[248,160],[384,256],[544,400],[744,544]]
+};
+function dimensions(id,index=0){
+ const size=(widgetSizes[id]||widgetSizes.note)[index];
+ const scale=Math.max(1,parseFloat(getComputedStyle(el('gridSize')).height)/32||1);
+ return size.map(n=>Math.ceil(n*scale))
+}
+function sizeMenu(card,id,label){
+ const select=document.createElement('select');
+ select.className='widgetSize';select.setAttribute('aria-label',label+' size');
+ select.title='Choose a size or drag the lower-right corner';
+ const hint=new Option('Size','',true,true);hint.disabled=true;select.add(hint);
+ ['Small (minimum)','Medium','Large','Extra large'].forEach((name,i)=>select.add(new Option(name,String(i))));
+ select.onchange=()=>{
+  const index=Number(select.value);select.selectedIndex=0;
+  const {list,item,old}=start(id);
+  [item.w,item.h]=dimensions(id,index);
+  commit(list,id,old);card.scrollTop=0;
+  message(label+' · '+item.w+' × '+item.h)
+ };
+ card.append(select)
+}
 function constrain(a,width){
- const scale=Math.max(1,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u'))||1);
- const min=a.id==='cameraWidget'?335:a.id==='mapWidget'?300:250;
- a.w=width<650?width:span(a.w,Math.min(width,Math.ceil(min*scale)),width);
- a.h=span(a.h,['mesonet','nwsCard'].includes(a.id)?300:a.id==='attModem'?320:a.id==='cameraWidget'?310:a.id==='mapWidget'||a.id==='radarWidget'?245:145,8000);
+ const [minW,minH]=dimensions(a.id);
+
+ a.w=width<650?width:span(a.w,Math.min(width,minW),width);
+ a.h=span(a.h,minH,8000);
  a.x=clamp(snap(a.x),0,snap(width-a.w,Math.floor));a.y=Math.max(0,snap(a.y));
  return a
 }
@@ -1984,7 +2051,7 @@ function start(id){
  return {list,item,old:{...item}}
 }
 function controls(card,id){
- const label=names[id]||'Note';
+ const label=names[id]||'Note';sizeMenu(card,id,label);
  function control(cls,title,caption=''){
    const b=document.createElement('button');
    b.type='button';b.className=cls;b.title=title;b.setAttribute('aria-label',title);b.textContent=caption;card.append(b);return b
@@ -2061,7 +2128,7 @@ window.addEventListener('blur',()=>finish(false));
 function add(type){
  const list=snapshot(),id=type==='note'?'note-'+Date.now():type;
  if(list.some(a=>a.id===id))return;
- list.push({id,x:0,y:0,w:Math.min(grid.clientWidth,Math.max(370,Math.round(grid.clientWidth*.32))),h:type==='note'?240:510});
+ const [w,h]=dimensions(id,1);list.push({id,x:0,y:0,w,h});
  commit(list);
 
  const c=cards.get(id);c.scrollIntoView({block:'nearest'});
@@ -2181,4 +2248,34 @@ openDashboard(current);
 
 #dashboard #mesonet header{flex:none;min-height:30px}
 #dashboard #mesonet #msBody{flex:none;width:100%}
+#dashboard .widgetSize{position:absolute;top:6px;right:31px;z-index:21;width:61px;height:27px;min-width:0;padding:0 4px;border:1px solid #75958e55;border-radius:8px;font:600 12px system-ui;color:#174d41;background:#e5f1ec;cursor:pointer}
+[data-night] #dashboard .widgetSize{background:#294440;color:#e2f5ef}
+#dashboard>section>header,#dashboard #mesonet header,#dashboard #nwsCard>.row{padding-right:89px;flex-wrap:wrap;min-height:31px;height:auto;flex-shrink:0}
+#dashboard #mapWidget header,#dashboard #cameraWidget header{min-height:40px}
+#dashboard .noteWidget input{padding-right:90px!important;width:100%;min-height:30px}
+#dashboard .noteWidget textarea{min-height:0}
+#dashboard #nwsCard #wxNow{grid-area:auto;min-width:0;overflow-wrap:anywhere}
+#dashboard #nwsCard #wxForecast{grid-area:auto;min-width:0}
+#dashboard #nwsCard #wxContent{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start;gap:8px;min-height:0;width:100%;flex:1 1 0}
+#dashboard #nwsCard[data-wide] #wxContent{grid-template-columns:minmax(0,34%) minmax(0,1fr);grid-template-rows:auto}
+#dashboard #nwsCard[data-wide][data-mid] #wxContent{grid-template-columns:minmax(0,45%) minmax(0,1fr)}
+#dashboard:not([data-layout=custom]) #nwsCard{height:clamp(400px,48vh,680px)}
+#dashboard #nwsCard #forecastHeading{margin:0 0 6px;font-size:13px;flex-wrap:wrap}
+#dashboard #nwsCard #forecastLabel{font-size:14px;letter-spacing:0}
+#dashboard #nwsCard #forecastRows article{font-size:clamp(13px,calc(13 * var(--u,1px)),22px);min-width:0;overflow-wrap:anywhere}
+#dashboard #nwsCard #forecastRows span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#dashboard #nwsCard[data-compact] #wxNow{padding:8px 10px}
+#dashboard #nwsCard[data-compact] #wxNow dl{gap:2px 5px;padding-top:5px;margin-bottom:4px}
+#dashboard #nwsCard[data-compact] #wxNow .reading{margin:4px 0}
+#dashboard #nwsCard[data-compact] #wxNow .reading strong{font-size:32px}
+#dashboard #nwsCard[data-compact] #forecastRows span{-webkit-line-clamp:2}
+#dashboard #nwsCard #wxNow .reading span{overflow-wrap:anywhere;min-width:0}
+#dashboard #nwsCard #wxNow dd{max-width:12em}
+#dashboard #nwsCard #wxContent [hidden]{display:none}
+@media(max-width:480px){#dashboard #cameraWidget header,#dashboard #mapWidget header{gap:4px}#dashboard #cameraWidget .camBar{flex-wrap:wrap}}
+
+#dashboard:not([data-layout=custom]) #radarWidget{min-height:284px}
+#dashboard:not([data-layout=custom]) #mesonet{min-height:284px}
+#dashboard:not([data-layout=custom]) #mapWidget{min-height:308px}
+#dashboard:not([data-layout=custom]) #cameraWidget{min-height:360px}
 </style></html>
