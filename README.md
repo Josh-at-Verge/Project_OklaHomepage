@@ -17,6 +17,7 @@ Live feeds require internet access. Browser permissions can restrict location de
 - Automatic location or US ZIP override, local artwork and automatic, light or dark themes.
 - Oklahoma Mesonet and National Weather Service observations, weather alerts and two-hour radar playback.
 - KFOR, News 9 and News On 6 weather cameras, ODOT traffic cameras, distance-sorted grids and OpenFreeMap camera maps. Select **KFOR Cameras** in the camera widget, map or Grid View to see the 16 station embeds. The camera widget and Grid View request a 24-hour playback timeout from KFOR’s Videstra player. You can still pause manually. Network interruptions and provider limits may interrupt playback.
+- **KWTV auto-refresh** reloads active News 9 and News On 6 players shortly before WetMet’s five-minute stop. Each feed briefly reconnects. Grid tiles refresh one at a time. Uncheck this setting to keep manually paused cameras paused. The preference applies to both views and is saved in your browser.
 - **Widgets → BattleMetrics** shows a Rust server’s status, population, queue, map preview and active roster with session and total playtime. Click a player for their profile or the map for RustMaps.
 
 ### Set up BattleMetrics
