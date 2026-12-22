@@ -16,7 +16,17 @@ Live feeds require internet access. Browser permissions can restrict location de
 
 - Automatic location or US ZIP override, local artwork and automatic, light or dark themes.
 - Oklahoma Mesonet and National Weather Service observations, weather alerts and two-hour radar playback.
-- News 9 and News On 6 weather cameras, ODOT traffic cameras, distance-sorted grids and OpenFreeMap camera maps. KFOR opens on the station website to keep player tokens out of the repository.
+- KFOR, News 9 and News On 6 weather cameras, ODOT traffic cameras, distance-sorted grids and OpenFreeMap camera maps. Select **KFOR Cameras** in the camera widget, map or Grid View to see the 16 station embeds. KFOR's player may pause after two minutes. Press Play to resume.
+- **Widgets → BattleMetrics** shows a Rust server’s status, population, queue, map preview and active roster with session and total playtime. Click a player for their profile or the map for RustMaps.
+
+### Set up BattleMetrics
+
+Open the widget's gear menu and enter a Rust server ID or its BattleMetrics URL and your own BattleMetrics API key. The default server is 10008992. API access depends on your BattleMetrics account. Leave the key blank to keep your current key when switching servers.
+
+The browser stores the key in local storage for this site. Use a trusted browser and a limited-access key. **Clear key** removes it. Never commit a personal key to the repository. The widget refreshes about once a minute while the dashboard is visible.
+
+### Traffic overlays
+
 - Optional TomTom traffic colors using your own browser-restricted key stored locally. Open OKTraffic for incidents, closures and highway sign messages.
 
 Camera locations and ZIP codes are embedded. The ODOT player looks up current stream links by camera ID in this repository’s odot.json and falls back to bundled addresses if the directory cannot be reached. It retries stalled feeds automatically. Individual cameras may be offline. Providers can change stream links or restrict playback. Use ODOT cameras only for transportation purposes.
