@@ -24,7 +24,7 @@ html[data-night] #zipForm input{color:inherit}
 </style>
 <title>Project Homepage · Yukon</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#edeef0;color:#26282b;font:16px system-ui}main{max-width:1150px;margin:auto;padding:3vh 24px}header,footer,.row,nav,form{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:0 0 22px}strong{letter-spacing:-.6px;font-size:19px}b,small{font-size:11px;letter-spacing:1.6px;text-transform:uppercase}a{color:inherit;text-underline-offset:4px;font-size:14px}nav{gap:22px}.hero{background:#34363b;color:white;position:relative;isolation:isolate;border-radius:24px;overflow:hidden;padding:26px 34px;display:flex;align-items:center;gap:6%}svg{position:absolute;inset:auto 0 0 auto;z-index:-1;height:100%}time{display:block;font-size:clamp(42px,5vw,68px);font-weight:500;letter-spacing:-3px;line-height:1.22;white-space:nowrap}#date{color:#dedfe2;font-size:14px}form{flex:1;max-width:455px;border-radius:32px;background:white;padding:6px 6px 6px 21px}input,button,select{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer}input{width:100%;min-width:0;color:#2e2f31;cursor:text}button{border-radius:50%;background:#e6e7e9;width:40px;height:40px;flex:none;font-size:21px;color:#2e2f31}button:hover{background:#fac478}.grid{display:grid;grid-template-columns:1fr 281px;gap:20px;margin:22px 0}section{background:white;border-radius:21px;padding:22px;min-width:0;border:1px solid #e0e1e3}.row{margin-bottom:17px}select{font-size:21px;font-weight:600;max-width:65%;letter-spacing:-.6px}b{background:#ecedef;padding:6px 10px;border-radius:7px}iframe{display:block;border:0;margin:auto}#player{width:100%;aspect-ratio:16/9;background:#222325;border-radius:12px}footer{margin-top:15px}#weather{width:235px;height:447px}aside{display:flex;gap:7px}aside button{width:34px;height:34px}small{color:#696a6c;letter-spacing:1px}h2{margin:0;font-size:21px;letter-spacing:-.6px}
+*{box-sizing:border-box}body{margin:0;background:#edeef0;color:#26282b;font:16px system-ui}main{max-width:1150px;margin:auto;padding:3vh 24px}header,footer,.row,nav,form{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:0 0 22px}strong{letter-spacing:-.6px;font-size:19px}b,small{font-size:11px;letter-spacing:1.6px;text-transform:uppercase}a{color:inherit;text-underline-offset:4px;font-size:14px}nav{gap:22px}.hero{background:#34363b;color:white;position:relative;isolation:isolate;border-radius:24px;overflow:hidden;padding:26px 34px;display:flex;align-items:center;gap:6%}svg{position:absolute;inset:auto 0 0 auto;z-index:-1;height:100%}time{display:block;font-size:clamp(42px,5vw,68px);font-weight:500;letter-spacing:-3px;line-height:1.22;white-space:nowrap}#date{color:#dedfe2;font-size:14px}form{flex:1;max-width:455px;border-radius:32px;background:white;padding:6px 6px 6px 21px}input,button,select{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer}input{width:100%;min-width:0;color:#2e2f31;cursor:text}button{border-radius:50%;background:#e6e7e9;width:40px;height:40px;flex:none;font-size:21px;color:#2e2f31}button:hover{background:#fac478}.grid{display:grid;grid-template-columns:1fr 281px;gap:20px;margin:22px 0}section{background:white;border-radius:21px;padding:22px;min-width:0;border:1px solid #e0e1e3}.row{margin-bottom:17px}select{font-size:21px;font-weight:600;max-width:65%;letter-spacing:-.6px}b{background:#ecedef;padding:6px 10px;border-radius:7px}iframe{display:block;border:0;margin:auto}#cameraStage{width:100%;aspect-ratio:16/9;background:#222325;border-radius:12px}footer{margin-top:15px}#weather{width:235px;height:447px}aside{display:flex;gap:7px}aside button{width:34px;height:34px}small{color:#696a6c;letter-spacing:1px}h2{margin:0;font-size:21px;letter-spacing:-.6px}
 @media(max-width:800px){.grid{grid-template-columns:1fr}.hero{display:block}form{margin-top:18px}nav{gap:10px}main{padding:16px 9px}section{padding:15px}header,footer{flex-wrap:wrap}select{font-size:17px}svg{opacity:.52}}
 </style>
 <main>
@@ -41,7 +41,7 @@ html[data-night] #zipForm input{color:inherit}
 <div id="emptyWidgets" hidden>Choose a widget from the <strong>Widgets</strong> dropdown to start this dashboard.</div><div role="status" id="widgetMessage"></div><div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
 <header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
 <div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
-<iframe id="player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+<div id="cameraStage" class="videoStage"><iframe id="player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
 <footer><small id="count"></small><a id="source" target="_blank" rel="noopener"></a></footer>
 </section><section id="mesonet" aria-label="Mesonet">
 <header><h2>Mesonet</h2><select id="mesoMode" aria-label="Mesonet layout"><option value="auto">Auto size</option><option value="local">Local weather</option><option value="plain">Local · no graph</option><option value="small">Small + forecast</option><option value="brief">Small · current</option><option value="fire">Fire weather</option></select></header>
@@ -147,6 +147,7 @@ async function cameraKeys(force=false){
 }
 function attachView(frame,select,i){
  const road=roads[i-baseCount];
+ frame.classList.toggle('news',data[i][2]==='News 9');
  const session={};roadSessions.set(frame,session);frame.retryODOT=null;
  select.hidden=!road;select.style.display=road?'':'none';select.replaceChildren();
  if(!road){frame.removeAttribute('srcdoc');frame.src=data[i][1];return}
@@ -1118,7 +1119,7 @@ time{font-size:clamp(34px,4vw,46px);line-height:1.08;letter-spacing:-1px}
 .grid{gap:10px;margin:10px 0 0;grid-template-columns:minmax(0,1fr) 257px}
 .grid section{padding:10px;border-radius:12px}
 .grid .row{margin-bottom:8px}
-#player{border-radius:7px;max-height:max(320px,calc(100dvh - 275px))}
+#cameraStage{border-radius:7px;max-height:max(320px,calc(100dvh - 275px))}
 footer{margin-top:6px}
 #strip>div{padding-block:5px}
 body{padding-bottom:var(--bar,52px)}
@@ -1139,7 +1140,13 @@ body.wallMode{overflow:hidden;height:100dvh;display:flex;flex-direction:column;p
 #tools #single{background:#4d4e50;color:white}
 #feeds{flex:1;min-height:0;display:grid;gap:4px;padding:0 4px 4px;background:#151618}
 .cell{container-type:size;min-width:0;min-height:0;display:grid;grid-template-rows:26px minmax(0,1fr);background:#0e0f11;border-radius:5px;overflow:hidden}
-.cell iframe{width:min(100%,calc((100cqh - 26px) * 1.77778));height:100%;min-height:0}.cell iframe.news{width:min(100%,calc((100cqh - 34px) * 1.77778 + 16px))}
+#cameraStage.videoStage,.cell .videoStage{position:relative;container-type:size;overflow:hidden;min-width:0;padding:0;background:#edeef0}
+[data-night] #cameraStage.videoStage,[data-night] .cell .videoStage{background:#25272a}
+.cell .videoStage{min-height:0}
+.videoStage iframe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:100%;height:100%}
+.cell .videoStage iframe{width:min(100cqw,177.77778cqh)}
+/* WetMet puts an 8px body margin around its 16:9 player. Keep the full image and controls. */
+.videoStage iframe.news,.cell .videoStage iframe.news{width:calc(min(100cqw,177.77778cqh) + 16px);height:calc(min(56.25cqw,100cqh) + 16px);clip-path:inset(8px round 5px)}
 .cell div{display:flex;align-items:center;gap:3px;background:#2e2f31;color:white;padding:0 4px}
 .cell select{flex:1;min-width:0;max-width:none;font:600 12px system-ui;letter-spacing:0;color:white;color-scheme:dark}
 .cell button{background:transparent;color:white;border-radius:3px;padding:0;font-size:16px;width:24px;height:23px}
@@ -1183,7 +1190,7 @@ const card=document.createElement('div');card.className='cell';
 const bar=document.createElement('div'),tag=document.createElement('small'),pick=menu.cloneNode(true),expand=document.createElement('button'),frame=document.createElement('iframe');
 pick.removeAttribute('id');pick.setAttribute('aria-label','Camera '+(pos+1));expand.textContent='⤢';
 frame.scrolling='no';frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.loading='eager';
-const angle=document.createElement('select');angle.className='angle';angle.setAttribute('aria-label','Traffic direction '+(pos+1));bar.append(tag,pick,angle,expand);card.append(bar,frame);feeds.append(card);
+const angle=document.createElement('select');angle.className='angle';angle.setAttribute('aria-label','Traffic direction '+(pos+1));bar.append(tag,pick,angle,expand);const stage=document.createElement('div');stage.className='videoStage';stage.append(frame);card.append(bar,stage);feeds.append(card);
 function load(){
 const i=ids[pos],name=names[i];
 pick.value=i;tag.textContent=data[i][2];frame.className=data[i][2]==='News 9'?'news':'';frame.title=tag.textContent+' '+name;attachView(frame,angle,i);expand.title='Open '+name+' in single view';expand.setAttribute('aria-label',expand.title)
@@ -1588,7 +1595,7 @@ label()
 #nwsCard{grid-area:w;display:flex;flex-direction:column}
 #nwsCard #miniMap{flex:1 0 clamp(160px,23vh,265px);min-height:160px}
 #dashboard[data-layout=columns] #cameraWidget{display:flex;flex-direction:column}
-#dashboard[data-layout=columns] #player{flex:1;min-height:210px}
+#dashboard[data-layout=columns] #cameraStage{flex:1;min-height:210px}
 #dashboard[data-layout=columns] #mapWidget{min-height:350px}
 @media(max-width:770px){#dashboard[data-layout=columns] #cameraWidget{display:block}}
 #cameraWidget header,#mapWidget header{padding:0 0 8px;gap:6px;min-height:40px;flex-wrap:nowrap}
@@ -1597,12 +1604,12 @@ label()
 #cameraWidget aside button,#mapWidget header button{height:31px}
 #cameraWidget aside button:not(#openGrid){width:31px}
 #cameraWidget .camBar{flex-basis:100%}
-#cameraWidget #player{max-height:none}
-#dashboard[data-layout=stack] #cameraWidget #player,#dashboard[data-layout=map] #cameraWidget #player{height:clamp(250px,39dvh,505px)}
+#cameraWidget #cameraStage{max-height:none}
+#dashboard[data-layout=stack] #cameraWidget #cameraStage,#dashboard[data-layout=map] #cameraWidget #cameraStage{height:clamp(250px,39dvh,505px)}
 #dashboard[data-layout=map] #mapWidget{min-height:clamp(380px,55dvh,710px)}
 #dashboard[data-layout=camera] #mapWidget{min-height:clamp(360px,50dvh,700px)}
 #dashboard[data-layout=columns] #mapWidget{min-height:clamp(410px,60dvh,740px)}
-#dashboard[data-layout=columns] #cameraWidget #player{height:clamp(260px,40dvh,560px)}
+#dashboard[data-layout=columns] #cameraWidget #cameraStage{height:clamp(260px,40dvh,560px)}
 #mapSlot{position:relative;flex:1;min-height:235px;isolation:isolate;border-radius:8px;overflow:hidden;background:#95969822}
 #mapSlot #layout{display:block;position:absolute;inset:0}
 #mapSlot #map{height:100%;width:100%}
@@ -1620,14 +1627,14 @@ label()
 }
 @media(max-width:1000px){
  #dashboard[data-layout=columns]{grid-template-columns:255px minmax(0,1fr);grid-template-areas:"w c" "m m"}
- #dashboard[data-layout=columns] #cameraWidget #player{height:auto}
+ #dashboard[data-layout=columns] #cameraWidget #cameraStage{height:auto}
 }
 @media(max-width:770px){
  #dashboard[data-layout]{grid-template-columns:minmax(0,1fr);grid-template-areas:"c" "m" "w"}
  #dashboard[data-layout=columns]{grid-template-areas:"w" "c" "m"}
  #dashboard[data-layout=camera]{grid-template-areas:"c" "w" "m"}
  #dashboard[data-layout=map]{grid-template-areas:"m" "w" "c"}
- #dashboard[data-layout] #cameraWidget #player{height:auto}
+ #dashboard[data-layout] #cameraWidget #cameraStage{height:auto}
  #presets strong{display:none}
  #presets{display:grid;grid-template-columns:repeat(4,1fr)}
  #presets button{padding:0 4px;gap:4px;font-size:12px}
@@ -1692,7 +1699,7 @@ try{el('openMap').onclick()}finally{mountingDashboard=false}
  #dashboard[data-layout=camera]{grid-template-columns:3fr 2fr;grid-template-areas:"c w" "c m";grid-template-rows:auto minmax(300px,1fr)}
  #dashboard[data-layout=map]{grid-template-columns:2fr 3fr;grid-template-areas:"w m" "c m";grid-template-rows:auto minmax(300px,1fr)}
  #dashboard[data-layout] #cameraWidget{display:flex;flex-direction:column;min-height:280px}
- #dashboard[data-layout] #cameraWidget #player{height:0;min-height:150px;flex:1 0 0;aspect-ratio:auto}
+ #dashboard[data-layout] #cameraWidget #cameraStage{height:0;min-height:150px;flex:1 0 0;aspect-ratio:auto}
  #dashboard[data-layout] #mapWidget{min-height:270px}
  #dashboard #mapSlot{min-height:180px}
  #dashboard #nwsCard{min-width:0}
@@ -1751,7 +1758,7 @@ try{el('openMap').onclick()}finally{mountingDashboard=false}
  #dashboard #cameraWidget header,#dashboard #mapWidget header,#dashboard .row{padding-bottom:calc(8 * var(--u))}
  #dashboard #cameraWidget aside{gap:calc(6 * var(--u))}
  #strip #headline{line-height:1.35;height:auto}
- #dashboard #mapSlot,#dashboard #player,#wxNow,#miniMap{border-radius:calc(9 * var(--u))}
+ #dashboard #mapSlot,#dashboard #cameraStage,#wxNow,#miniMap{border-radius:calc(9 * var(--u))}
 }
 html[data-window-fit] main{max-width:none}
 html[data-window-fit] .hero{display:none}
@@ -1820,7 +1827,7 @@ sync();
 body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;height:var(--extent)}
 #dashboard>section{position:relative;isolation:isolate}
 #dashboard[data-layout=custom]>section{display:flex;flex-direction:column;position:absolute;left:var(--left);top:var(--top);width:var(--width);height:var(--height);min-height:0!important;min-width:0;overflow:auto;grid-area:auto}
-#dashboard[data-layout=custom] #cameraWidget #player{flex:1;height:0;min-height:145px;aspect-ratio:auto}
+#dashboard[data-layout=custom] #cameraWidget #cameraStage{flex:1;height:0;min-height:145px;aspect-ratio:auto}
 #dashboard[data-layout=custom] #mapSlot{min-height:154px}
 #dashboard[data-layout=custom] #miniMap{flex:1 0 130px;min-height:130px}
 
