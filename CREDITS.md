@@ -20,3 +20,8 @@ Project Homepage is independent of the following providers. Their services and m
 - [OpenFreeMap](https://openfreemap.org/) serves Bright, Dark and Liberty styles with [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). OpenStreetMap data is under the Open Database License.
 - [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) renders maps and 3D buildings. [hls.js](https://github.com/video-dev/hls.js) plays HLS video. The page includes pinned assets from [jsDelivr](https://www.jsdelivr.com/) with their upstream license notices.
 - [Google Search](https://www.google.com/) receives searches submitted through the banner.
+
+## Rust server widget
+
+- [BattleMetrics](https://www.battlemetrics.com/) provides Rust server information, player profiles, sessions and playtime through its API using the visitor’s own key.
+- [RustMaps](https://rustmaps.com/) provides map previews and interactive maps linked from BattleMetrics.
