@@ -40,7 +40,7 @@ html[data-night] #zipForm input{color:inherit}
 <button id="myWidgets" hidden aria-pressed="false">My layout</button><select id="addChoice" aria-label="Add widget" title="Choose a widget to add to this dashboard"><option value="" disabled selected>Widgets</option></select><div id="pageNav" role="group" aria-label="Dashboards"><span id="pageNumber" role="status" aria-live="polite">1 / 1</span><label id="gridLabel"><span>Grid</span><select id="gridSize" aria-label="Grid size" title="Snap widgets to a grid on this dashboard. Sizes include the 8 px gutter."><option value="0">Off</option><option value="8">8 px</option><option value="16">16 px</option><option value="24">24 px</option><option value="32">32 px</option><option value="48">48 px</option><option value="64">64 px</option></select></label><button id="pageLeft" aria-label="Previous dashboard" title="Previous dashboard" disabled>‹</button><button id="pageRight" aria-label="Next dashboard" title="Next dashboard" disabled>›</button><button id="pageNew" aria-label="New dashboard" title="New dashboard">+</button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div></div>
 <div id="emptyWidgets" hidden>Choose a widget from the <strong>Widgets</strong> dropdown to start this dashboard.</div><div role="status" id="widgetMessage"></div><div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
 <header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
-<div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
+<div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">KWTV Cameras</option><option value="kfor">KFOR Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
 <div id="cameraStage" class="videoStage"><iframe id="player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
 <footer><small id="count"></small><a id="source" target="_blank" rel="noopener"></a></footer>
 </section><section id="mesonet" aria-label="Mesonet">
@@ -50,6 +50,29 @@ html[data-night] #zipForm input{color:inherit}
 <div id="wxContent"><div id="wxNow" aria-live="polite"></div>
 <div id="wxForecast"><div id="forecastHeading"><strong id="forecastLabel">NWS forecast</strong><a id="fullWx" target="_blank" rel="noopener">Weather.gov ↗</a></div><div id="forecastRows"></div></div></div>
 </section>
+<section id="battle" hidden aria-label="BattleMetrics">
+<header><h2>BattleMetrics</h2><button type="button" id="bmGear" title="BattleMetrics settings" aria-label="BattleMetrics settings" aria-haspopup="dialog" aria-controls="bmSettings">&#9881;&#65038;</button><a id="bmProfile" target="_blank" rel="noopener noreferrer" href="https://www.battlemetrics.com/servers/rust/10008992">Rust ↗</a></header>
+<div class="bmWrap">
+<div class="bmHero">
+<a id="bmMap" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img id="bmThumb" hidden alt="Rust world preview"><span>RustMaps ↗</span></a>
+<div class="bmSummary"><div class="bmLine"><strong id="bmState">Connecting</strong><span id="bmRank"></span></div><h3 id="bmName">RustyRemains</h3><div class="bmLine"><b id="bmCount">—</b><span id="bmQueue"></span></div><div class="bmMeter"><div id="bmFill"></div></div></div>
+</div>
+<div class="bmLine bmUpdate"><span id="bmSync" role="status">Loading server…</span><button id="bmRefresh" aria-label="Refresh BattleMetrics">↻</button></div>
+<div class="bmCols">
+<div><h4>Active players</h4><div class="bmTable"><div class="bmHead"><span>Player</span><span>Session</span><span>Played</span></div><div id="bmRoster"></div></div></div>
+
+</div>
+</div></section>
+<dialog id="bmSettings" aria-labelledby="bmHeading"><form id="bmForm" autocomplete="off">
+<h2 id="bmHeading">BattleMetrics settings</h2>
+<label for="bmServer">Rust server ID or BattleMetrics URL</label>
+<input id="bmServer" type="text" autocomplete="off" spellcheck="false" required placeholder="10008992">
+<label for="bmSecret">API key</label>
+<input id="bmSecret" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your API key">
+<p>Saved in this browser for this homepage. Only use a trusted device.</p>
+<p id="bmNotice" role="status"></p>
+<div><button id="bmClear" type="button">Clear key</button><button id="bmCancel" type="button">Cancel</button><button id="bmSave" type="submit">Save settings</button></div>
+</form></dialog>
 <section id="attModem" hidden aria-label="ATT Modem"><header><h2>ATT Modem</h2><a href="http://192.168.1.254/cgi-bin/home.ha" target="_blank" rel="noopener noreferrer">Gateway ↗</a></header>
 <div id="attReadings"><p>Install the ATT Modem extension for Chrome or Edge, then reload this page on your home network.</p><p>For a downloaded page, enable Allow access to file URLs in the extension settings.</p><a href="https://github.com/Josh-at-Verge/Project_OklaHomepage/tree/Ver.02/extension" target="_blank" rel="noopener">Setup instructions ↗</a></div>
 </section>
@@ -87,7 +110,7 @@ main>header nav{width:auto;margin-left:auto}
 </div>
 </main>
 <script>
-const data=[["Christensen Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=1f914cc7fd5dbea484898a12f79ebe47","News 9"],["El Reno","https://api.wetmet.net/widgets/stream/frame.php?uid=65d489173cbf97673d22d0cded25afc7","News 9"],["Cowboy Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=dc482d34d75703b2fb32e2d818c5875c","News 9"],["Norman Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=86a355b3851a1b5635f46193bf12e07a","News 9"],["American Fidelity","https://api.wetmet.net/widgets/stream/frame.php?uid=14b2c84205dd85af1926947149fa68c0","News 9"],["Blanchard","https://api.wetmet.net/widgets/stream/frame.php?uid=cf0ba6e800cf135999a6c1be09273fdd","News 9"],["Integris Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=5001f917f50251de97ce4f769c880741","News 9"],["Mathis Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=b8b1ca8680e1075442c4f4371f67c312","News 9"],["Chickasha Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=c03a2c8554284b4e8d4c7f9a7f2feeea","News 9"],["Downtown Commons Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=0162e186f1c3748a7e4e7a7c2e18ef8e","News 9"],["Guthrie Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=2a2f7522f860c80df445b4aecff20f21","News 9"],["OCCC Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=efb254b78803ecc83ea453adf33549f9","News 9"],["Regency Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=5f6c16d3837245345c444dad5f86e6da","News 9"],["SSM Health Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=7cbed3d949d9c4d4ed52cb8ec76f0501","News 9"],["Valliance Tower Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=4506f09ce2b079a2140e0d149db37890","News 9"],["Downtown · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=4889bd6bde9a9c81b8a2afef04535311","News 9"],["HWY 169/BA · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=eaa6c0b21213445a24b6a100380a10ee","News 9"],["Gathering Place · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=3890f91647afe95eb5f73e40bb08cfa9","News 9"],["I-75/I-44 · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=a4ead85bfd1666284b393f31b6a26c31","News 9"],["Bartlesville · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=f6f5f99d80cc5564add2a1f618427379","News 9"],["HWY 169/71ST · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=444a07b5354b2dc4470d822db8783916","News 9"],["HWY 169/BA · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=84a15e9f004d4195f470cfdc62118005","News 9"],["Tulsa Intl. Airport · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=d61adeaf60d1db22f841bff77c8b4c35","News 9"],["Jenk First Oklahoma Bank · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=811476d17afacc9c9e0fbf003c50119a","News 9"]];
+const data=[["Christensen Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=1f914cc7fd5dbea484898a12f79ebe47","News 9"],["El Reno","https://api.wetmet.net/widgets/stream/frame.php?uid=65d489173cbf97673d22d0cded25afc7","News 9"],["Cowboy Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=dc482d34d75703b2fb32e2d818c5875c","News 9"],["Norman Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=86a355b3851a1b5635f46193bf12e07a","News 9"],["American Fidelity","https://api.wetmet.net/widgets/stream/frame.php?uid=14b2c84205dd85af1926947149fa68c0","News 9"],["Blanchard","https://api.wetmet.net/widgets/stream/frame.php?uid=cf0ba6e800cf135999a6c1be09273fdd","News 9"],["Integris Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=5001f917f50251de97ce4f769c880741","News 9"],["Mathis Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=b8b1ca8680e1075442c4f4371f67c312","News 9"],["Chickasha Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=c03a2c8554284b4e8d4c7f9a7f2feeea","News 9"],["Downtown Commons Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=0162e186f1c3748a7e4e7a7c2e18ef8e","News 9"],["Guthrie Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=2a2f7522f860c80df445b4aecff20f21","News 9"],["OCCC Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=efb254b78803ecc83ea453adf33549f9","News 9"],["Regency Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=5f6c16d3837245345c444dad5f86e6da","News 9"],["SSM Health Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=7cbed3d949d9c4d4ed52cb8ec76f0501","News 9"],["Valliance Tower Cam","https://api.wetmet.net/widgets/stream/frame.php?uid=4506f09ce2b079a2140e0d149db37890","News 9"],["Downtown · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=4889bd6bde9a9c81b8a2afef04535311","News 9"],["HWY 169/BA · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=eaa6c0b21213445a24b6a100380a10ee","News 9"],["Gathering Place · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=3890f91647afe95eb5f73e40bb08cfa9","News 9"],["I-75/I-44 · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=a4ead85bfd1666284b393f31b6a26c31","News 9"],["Bartlesville · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=f6f5f99d80cc5564add2a1f618427379","News 9"],["HWY 169/71ST · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=444a07b5354b2dc4470d822db8783916","News 9"],["HWY 169/BA · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=84a15e9f004d4195f470cfdc62118005","News 9"],["Tulsa Intl. Airport · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=d61adeaf60d1db22f841bff77c8b4c35","News 9"],["Jenk First Oklahoma Bank · NE OK","https://api.wetmet.net/widgets/stream/frame.php?uid=811476d17afacc9c9e0fbf003c50119a","News 9"],["Firelake","https://plynexstar.videstra.live?id=56587543-c97d-4fdf-9999-9ac4c7469de7&token=5mgc7h7JqKogZrNpXzszkn4G2Etmj2zNNungJZCFJe4HQm6mRUNMvmeSUTS8WDXS","KFOR"],["Kickapoo","https://plynexstar.videstra.live?id=d353f504-6af0-47e8-a987-e931839a7c6e&token=Iq2b67aOxU2GmBFUgUJwVlbwxeP5GN4bhnBxfjUNRVnMEeXgvgx_taM8t_iM4YKf","KFOR"],["Rose State","https://plynexstar.videstra.live?id=f4d0d02f-01c8-444b-88c1-5d962e2a94ae&token=0j2QtdAILRrVDSPKyhgcDBbaTn8ql2fbUlh8CRJKsIET5X899iTGgtfyZS8BqFYj","KFOR"],["Mustang","https://plynexstar.videstra.live?id=b482e4aa-07fe-448a-bf8b-efe1943b921c&token=3Frjjrei8JgUx2z3uei7XXqRHu3iA0rjLpRC1cYzxnBq-8EC5xkx35h7aZ4CKF9H","KFOR"],["50 Penn","https://plynexstar.videstra.live?id=858ca078-6297-421b-a5ea-4d9e219782f6&token=aTthUxPtoxSUfuJzxZl4DzCpFAyGH_T6EWRr9CnUzgclTTLMKPw9WDEqXs48UKMk","KFOR"],["Stillwater","https://plynexstar.videstra.live?id=20a8b992-5cbb-449e-bb97-ae6393544db6&token=3g9jmndexPaCpwsM1fqnY6-HiyNuSy9iJbddi42wK81W_4328YLOzW7QK1ZDMLoh","KFOR"],["Crosstown","https://plynexstar.videstra.live?id=ad46c1ba-ea4a-43e1-9857-7e51eb6923b0&token=GtwTIdMqhbQnWeBCLthpG40epIMHUhUzcckvXTh7nK2FzKOJyPzL0LnlI3RLF9km","KFOR"],["Norman","https://plynexstar.videstra.live?id=ad3958b5-5baa-48ce-a5f2-8a7a814474ce&token=cs91jUcMWpaA8M5O4yKZ66L6StwZ5GEubJfRViZwn5PEqg9LLRbJ6BqlcVH-VxD8","KFOR"],["Guthrie","https://plynexstar.videstra.live?id=81457db6-e803-4407-a26b-96cb37547c20&token=sY-U8MVA_6V3W2ymocESv_ubPzX2BfksjjSfUsq0PPetZw_oqG7ZAgnojdBVZZNV","KFOR"],["OSU","https://plynexstar.videstra.live?id=104ee8c9-25f7-44fd-a1d1-f6bb2da57157&token=DT5rAshWFmY4pUD_WCfEmPrl2t_rxt3KQ5_a3FeOsA2mSmNj7wxSA8HJCTzxw5LB","KFOR"],["Downtown","https://plynexstar.videstra.live?id=8f51836c-f6c0-40e9-b906-617220dd3897&token=i5a21W1GC_rk8pz7TrD-VbpQIqWd5gdNB4YskU31onLYHYDAfNw4xP0YICHDyQoy","KFOR"],["Edmond East","https://plynexstar.videstra.live?id=6bc885d6-b0a9-42a2-887b-73d95d81c2ca&token=RRxT9xBrQyhahojtc07yFi7pwTPOMUoxlALY0Qm4jyFNm1bIWd-572mYnpNT7c1C","KFOR"],["Riversport","https://plynexstar.videstra.live?id=03027e43-b9f3-44dc-a39b-9ce2c51b515a&token=22evVNHLiBHUu9Cxdeu8426zX3WEmCXnDYsKzVGKWFqEt6v_Nm2cA8dNAJRhnFtW","KFOR"],["Weatherford","https://plynexstar.videstra.live?id=74271818-ce3a-4bfb-b5dd-f2b1144ca2fc&token=Qf3ivzCV0qTsvraGjBHV6E5g-gx3h5xd7HFT7opKcp1GqI4f4LcF0F7LU4o3Zfli","KFOR"],["Oklahoma","https://plynexstar.videstra.live?id=1f9bb9b1-b191-4420-bb53-8657315f57ac&token=0dRe-7o6HyLmg_bBsu8awUXlDKL-Q7qqv9B-LsmCEPNiNoJCODepNfE1DPMxNmUe","KFOR"],["Woodward","https://plynexstar.videstra.live?id=f7743f39-37ff-4742-b150-15cf0a7ce300&token=eGucuKdaymAAHUdleOFjJEphjAcguhtxGpf7LpRiFVululbADcrnhg5Zq_lvkYeI","KFOR"]];
 const el=id=>document.getElementById(id),menu=el('cams');
 let activeZip='73099',zone='America/Chicago',order=[];function tick(){const d=new Date(),fmt=o=>d.toLocaleString('en-US',{timeZone:zone,...o});el('clock').textContent=fmt({hour:'numeric',minute:'2-digit'});el('date').textContent=fmt({weekday:'long',month:'long',day:'numeric'})}
 tick();setInterval(tick,1000);
@@ -187,8 +210,8 @@ function attachView(frame,select,i){
  select.onchange=load;load()
 }
 let filter='all';
-try{const saved=localStorage.getItem('cameraType');if(['all','traffic','weather'].includes(saved))filter=saved}catch{}
-function matchesType(i){return filter==='all'||(filter==='traffic')===(i>=baseCount)}
+try{const saved=localStorage.getItem('cameraType');if(['all','traffic','weather','kfor'].includes(saved))filter=saved}catch{}
+function matchesType(i){if(filter==='weather')return data[i][2]==='News 9';if(filter==='kfor')return data[i][2]==='KFOR';return filter==='all'||(filter==='traffic')===(i>=baseCount)}
 function sortCams(){
 order=points.map((_,i)=>i).filter(matchesType).sort((a,b)=>miles(points[a],coords)-miles(points[b],coords));
 menu.replaceChildren();
@@ -211,7 +234,7 @@ if(!el('cameraWidget').hidden)attachView(frame,el('bearing'),i);
 el('count').textContent=net+' / '+(order.indexOf(i)+1)+' of '+order.length+' · ~'+Math.round(miles(coords,points[i]))+' mi';
 el('source').href=net==='ODOT'?url:net==='KFOR'?'https://kfor.com/kfor-weather-camera-network/':'https://www.news9.com/skycam-network';
 el('source').textContent='View on '+(net==='ODOT'?'OKTraffic':net)+' ↗';
-try{localStorage.setItem('cam-'+activeZip,url)}catch{}
+try{localStorage.setItem('cam-'+activeZip,net==='KFOR'?'KFOR:'+name:url)}catch{}
 window.dispatchEvent(new Event('camerapick'))
 }
 menu.onchange=()=>show(+menu.value);
@@ -433,7 +456,7 @@ dialog header p{margin:3px 0 0;font-size:13px}
 </style>
 <dialog id="atlas" aria-labelledby="mapTitle">
 <header><div><h2 id="mapTitle">Camera map</h2><p>Select a camera to watch · Click a blue group to zoom in</p></div><span id="mapError" hidden>Map unavailable</span><div id="views" role="group" aria-label="Map style"><button title="Follow the page theme">Auto</button><button>Bright</button><button>Dark</button><button title="Tilt and zoom to the selected camera">3D</button></div><button id="dismiss" aria-label="Close map">×</button></header>
-<div id="layout"><div id="directory"><select class="camType" aria-label="Camera type" id="mapType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select><div id="roadControls"><div id="cameraWx"><button id="cameraRadar" aria-pressed="true">Radar</button><label>Opacity<input type="range" id="cameraAlpha" aria-label="Radar opacity" min="10" max="100" value="65" step="5"></label><span id="cameraScan" role="status"></span></div><button id="flowBtn" aria-pressed="true">Traffic flow</button><div id="roadStatus"></div>
+<div id="layout"><div id="directory"><select class="camType" aria-label="Camera type" id="mapType"><option value="all">All Cameras</option><option value="weather">KWTV Cameras</option><option value="kfor">KFOR Cameras</option><option value="traffic">Traffic Cameras</option></select><div id="roadControls"><div id="cameraWx"><button id="cameraRadar" aria-pressed="true">Radar</button><label>Opacity<input type="range" id="cameraAlpha" aria-label="Radar opacity" min="10" max="100" value="65" step="5"></label><span id="cameraScan" role="status"></span></div><button id="flowBtn" aria-pressed="true">Traffic flow</button><div id="roadStatus"></div>
 <a href="https://oktraffic.org/#/map" target="_blank" rel="noopener">Incidents and signs on OKTraffic ↗</a> · <a href="https://kfor.com/kfor-weather-camera-network/" target="_blank" rel="noopener">KFOR cameras ↗</a>
 <details><summary>Road speed colors</summary><p>Add a TomTom Traffic API key for road-by-road flow. Stored locally.</p><input type="password" id="keyFlow" autocomplete="off" aria-label="TomTom API key" placeholder="TomTom API key"><button id="applyFlow">Apply</button> <a href="https://developer.tomtom.com/" target="_blank" rel="noopener">Get a key ↗</a></details></div>
 <input id="find" type="search" placeholder="Find a camera or station" aria-label="Find a camera or station"><div id="list"></div></div><div id="map" aria-label="Oklahoma camera locations"></div></div>
@@ -450,7 +473,7 @@ mode.onchange=()=>{theme();try{localStorage.setItem('homepageTheme',mode.value)}
 systemTheme.addEventListener('change',theme);
 window.addEventListener('pageshow',theme);
 theme();
-const points=[[35.61,-97.59],[35.533,-97.955],[35.537,-97.483],[35.258,-97.498],[35.566,-97.51],[35.138,-97.658],[35.53,-97.578],[35.455,-97.601],[35.052,-97.936],[35.469,-97.52],[35.877,-97.424],[35.387,-97.57],[35.475,-97.516],[35.482,-97.524],[35.527,-97.54],[36.154,-95.992],[36.095,-95.854],[36.121,-95.988],[36.081,-96.008],[36.748,-95.98],[36.06,-95.851],[36.277,-95.846],[36.189,-95.895],[36.022,-95.968]];
+const points=[[35.61,-97.59],[35.533,-97.955],[35.537,-97.483],[35.258,-97.498],[35.566,-97.51],[35.138,-97.658],[35.53,-97.578],[35.455,-97.601],[35.052,-97.936],[35.469,-97.52],[35.877,-97.424],[35.387,-97.57],[35.475,-97.516],[35.482,-97.524],[35.527,-97.54],[36.154,-95.992],[36.095,-95.854],[36.121,-95.988],[36.081,-96.008],[36.748,-95.98],[36.06,-95.851],[36.277,-95.846],[36.189,-95.895],[36.022,-95.968],[35.29,-96.93],[35.384,-97.076],[35.445,-97.414],[35.392,-97.724],[35.522,-97.547],[36.116,-97.058],[35.456,-97.526],[35.222,-97.44],[35.878,-97.425],[36.125,-97.067],[35.467,-97.517],[35.654,-97.417],[35.458,-97.499],[35.527,-98.709],[35.483,-97.535],[36.434,-99.391]];
 points.push(...roads.map(p=>p[2][0].slice(2)));const atlas=el('atlas'),find=el('find');
 function choose(i){
   if(el("cameraWidget").hidden)window.dispatchEvent(new Event("restorecamera"));
@@ -1080,7 +1103,7 @@ document.title='Project Homepage · '+city;
 zone=state==='OK'?'America/Chicago':undefined;tick();
 sortCams();
 let first=order[0];
-try{const saved=data.findIndex(c=>c[1]===localStorage.getItem('cam-'+zip));if(saved>=0)first=saved}catch{}
+try{const choice=localStorage.getItem('cam-'+zip),saved=data.findIndex(c=>c[1]===choice||(c[2]==='KFOR'&&'KFOR:'+c[0]===choice));if(saved>=0)first=saved}catch{}
 show(first);mapHome();if(map)filterList();
 updateWeather(state==='OK');window.dispatchEvent(new Event('zipchange'))
 }
@@ -1156,7 +1179,7 @@ body.wallMode{overflow:hidden;height:100dvh;display:flex;flex-direction:column;p
 @media(max-width:560px){.grid section:first-child .row{flex-wrap:wrap}#cams{max-width:100%;width:100%}aside{width:100%;justify-content:space-between}#tools{gap:3px;padding:3px}#tools button,#tools select{padding:0 6px;font-size:12px}.cell small{display:none}.cell div{padding:0}.cell select{font-size:11px}.cell button{width:19px}#strip>div{padding:3px 7px;gap:2px}nav{gap:4px}}
 </style>
 <div id="wall" hidden>
-<div id="tools"><strong>Camera grid</strong><select class="camType" aria-label="Camera type" id="gridType"><option value="all">All Cameras</option><option value="weather">Weather Cameras</option><option value="traffic">Traffic Cameras</option></select>
+<div id="tools"><strong>Camera grid</strong><select class="camType" aria-label="Camera type" id="gridType"><option value="all">All Cameras</option><option value="weather">KWTV Cameras</option><option value="kfor">KFOR Cameras</option><option value="traffic">Traffic Cameras</option></select>
 <select id="size" aria-label="Cameras per page"></select>
 <button id="backPage" aria-label="Previous camera group">‹</button><span id="range"></span><button id="forwardPage" aria-label="Next camera group">›</button>
 <button id="wallMap">Map</button><button id="single">Back to Homepage</button></div>
@@ -1885,7 +1908,7 @@ body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;heigh
 <script>
 (()=>{
 const grid=el('dashboard'),pick=el('addChoice'),mine=el('myWidgets');
-const names={mesonet:'Mesonet',nwsCard:'National Weather Service',cameraWidget:'Cameras',mapWidget:'Map',radarWidget:'Weather Radar',attModem:'ATT Modem'},key='homepageWidgets.v2';
+const names={mesonet:'Mesonet',nwsCard:'National Weather Service',cameraWidget:'Cameras',mapWidget:'Map',radarWidget:'Weather Radar',battle:'BattleMetrics',attModem:'ATT Modem'},key='homepageWidgets.v2';
 const cards=new Map(Object.keys(names).map(id=>[id,el(id)]));
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),gap=8;
 let stored=null,custom=false,drag=null,timer,placed=[],prevWidth=0;
@@ -1986,6 +2009,7 @@ function snapshot(){
 }
 // Minimum, medium, large and extra-large dimensions, before snapping.
 const widgetSizes={
+ battle:[[344,520],[546,660],[786,762],[1080,940]],
  nwsCard:[[320,400],[620,424],[872,536],[1160,700]],
  mesonet:[[304,284],[440,520],[784,640],[1064,720]],
  cameraWidget:[[392,360],[576,468],[824,608],[1160,800]],
@@ -2104,7 +2128,7 @@ function render(){
 }
 function commit(list,id,old){
  const width=grid.clientWidth;
- if(!custom&&stored)for(const x of stored.list)if((!names[x.id]||x.id==='attModem')&&!list.some(a=>a.id===x.id))list.push({...x});
+ if(!custom&&stored)for(const x of stored.list)if((!names[x.id]||['attModem','battle'].includes(x.id))&&!list.some(a=>a.id===x.id))list.push({...x});
  stored={width,list:pack(list,width,id,old),separateRadar:true};
  save();render()
 }
@@ -2204,7 +2228,7 @@ mine.onclick=()=>{render();save()};
 window.addEventListener('restorecamera',()=>{if(custom&&el('cameraWidget').hidden)add('cameraWidget')});
 document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
  custom=false;mine.setAttribute('aria-pressed','false');el('emptyWidgets').hidden=true;
- for(const [id,c] of cards)visible(id,c,!!names[id]&&id!=='attModem'&&(id!=='mesonet'||inOklahoma)&&(id!=='nwsCard'||!inOklahoma));
+ for(const [id,c] of cards)visible(id,c,!!names[id]&&id!=='attModem'&&id!=='battle'&&(id!=='mesonet'||inOklahoma)&&(id!=='nwsCard'||!inOklahoma));
  options();save(btn.dataset.preset)
 }));
 new ResizeObserver(()=>{if(grid.clientWidth!==prevWidth)fitScreen()}).observe(grid);
@@ -2340,4 +2364,181 @@ openDashboard(current);
 #dashboard:not([data-layout=custom]) #mesonet{min-height:284px}
 #dashboard:not([data-layout=custom]) #mapWidget{min-height:308px}
 #dashboard:not([data-layout=custom]) #cameraWidget{min-height:360px}
-</style></html>
+#dashboard #battle{container-type:inline-size;overflow:auto;grid-area:auto;line-height:1.35}
+#dashboard:not([data-layout=custom]) #battle{display:none}
+#dashboard #battle header{display:flex;justify-content:flex-start;gap:5px;align-items:center;padding-bottom:8px}
+#dashboard #battle header h2{margin:0;flex:none}
+#dashboard #battle #bmProfile{margin-left:auto}
+#battle h2{font-size:17px}
+#battle a{color:inherit;font-size:13px;text-decoration:underline}
+#battle .bmWrap{font:13px/1.35 system-ui;letter-spacing:0;font-variant-numeric:tabular-nums}
+#battle .bmHero{display:grid;grid-template-columns:min(35%,180px) 1fr;gap:12px;align-items:center;padding:10px;background:#303237;color:#f7f8fa;border-radius:12px}
+#battle #bmMap{position:relative;display:grid;aspect-ratio:1;align-items:end;border-radius:8px;overflow:hidden;background:#404143;cursor:pointer}
+#bmMap img{width:100%;height:100%;position:absolute;object-fit:cover}
+#bmMap span{position:relative;color:white;background:#0d2225ce;text-align:center;font-weight:600;padding:5px 0;font-size:12px}
+#battle h3{font:600 clamp(14px,3cqw,20px)/1.24 system-ui;margin:7px 0;overflow-wrap:anywhere;color:white;letter-spacing:0}
+#battle .bmLine{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px}
+#battle #bmState{font:700 12px system-ui;letter-spacing:.04em;text-transform:uppercase;color:#ffc384}
+#battle #bmState[data-online=true]{color:#8fe6bb}
+#battle #bmState:before{content:'● ';font-size:10px}
+#battle #bmCount{font:650 16px system-ui;background:transparent;color:white;padding:0;letter-spacing:0;text-transform:none}
+.bmMeter{border-radius:5px;height:5px;background:#ffffff25;margin-top:6px;overflow:hidden}
+#bmFill{background:#83d5ae;height:100%;width:0}
+#battle .bmUpdate{margin:5px 0}
+#battle #bmRefresh{width:28px;height:26px;font-size:18px;padding:0;border-radius:8px}
+#battle h4{margin:0 0 5px;font-size:14px;letter-spacing:0}
+.bmCols{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#battle .bmTable>div:first-child,#bmRoster>div{display:grid;grid-template-columns:minmax(0,1fr) 64px 84px;align-items:center;gap:4px;padding:5px 6px;min-height:29px;border-bottom:1px solid #8b8c8e35;text-align:right}
+#battle .bmHead{font-size:12px;background:#9596981c;border-radius:6px 6px 0 0}
+#battle .bmCols :is(a,span):first-child{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#battle .bmWrap,#battle .bmCols,#battle .bmCols>div,#battle .bmTable{display:flex;flex-direction:column;min-height:0;flex:1}
+#battle .bmHero,#battle .bmUpdate,#battle .bmHead{flex-shrink:0}
+#battle #bmRoster{overflow:auto;scrollbar-width:thin;scrollbar-gutter:stable}
+#battle #bmRoster a{text-underline-offset:3px;text-decoration-color:#8d8e90}
+#battle #bmRoster a:hover,#battle #bmRoster a:focus-visible{text-decoration-color:currentColor;font-weight:650}
+@container(max-width:350px){#battle .bmHero{gap:8px;padding:7px}#battle #bmMap span{font-size:10px}}
+
+#battle .bmHead{padding-right:16px!important}
+#battle #bmRoster>div span:last-child{white-space:nowrap}
+
+#battle #bmGear{width:29px;height:29px;display:grid;place-items:center;padding:0;font:21px/1 system-ui;border-radius:8px}
+#bmSettings{width:min(405px,94vw);height:auto;max-height:90vh;overflow:auto;margin:auto;padding:22px;border-radius:16px;background:#fbfcfe;color:#2d2e30;box-shadow:0 18px 58px #0004}
+#bmSettings[open]{display:block}
+#bmSettings::backdrop{background:#11121499}
+[data-night] #bmSettings{background:#292a2c;color:#f5f6f8}
+#bmForm{display:grid;gap:12px;font:14px/1.4 system-ui}
+#bmForm h2{font-size:19px;margin:0 0 6px}
+#bmForm label{font-weight:600}
+#bmForm input{width:100%;min-width:0;padding:10px;color:inherit;background:#8f90921c;border:1px solid #8d8e90aa;border-radius:8px}
+#bmForm p{font-size:13px;margin:0}
+#bmForm div{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+#bmForm button{width:auto;height:34px;border-radius:8px;padding:0 10px;font:600 13px system-ui}
+#bmForm #bmSave{background:#4e4f51;color:white}
+#bmForm #bmClear{margin-right:auto;background:transparent;color:#ae3535}
+[data-night] #bmForm #bmClear{color:#ffaea4}
+#bmForm [hidden]{display:none}
+</style><script>
+(()=>{
+ const keyName='battlemetrics.key.v1',dialog=el('bmSettings'),input=el('bmSecret'),notice=el('bmNotice');
+ document.body.append(dialog);
+ let token='',revision=0;
+ try{token=localStorage.getItem(keyName)||''}catch{}
+ const card=el('battle'),serverInput=el('bmServer'),serverKey='battlemetrics.server.v1';
+ function serverId(value){
+  const match=value.trim().match(/^(?:https?:\/\/(?:www\.)?battlemetrics\.com\/servers\/rust\/)?([1-9]\d{0,15})\/?(?:[?#].*)?$/i);
+  return match?.[1]||''
+ }
+ let server='10008992';
+ try{server=serverId(localStorage.getItem(serverKey)||'')||server}catch{}
+ serverInput.oninput=()=>serverInput.setCustomValidity('');
+ let busy=false,last=0,next=0,limitedUntil=0;
+ const duration=s=>{if(!Number.isFinite(s))return '—';const m=Math.floor(Math.max(0,s)/60);return m>=60?Math.floor(m/60)+'h '+m%60+'m':m?m+'m':'<1m'};
+ const stamp=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+ function node(tag,text){const x=document.createElement(tag);x.textContent=text;return x}
+ function line(player,session,total){
+  const row=document.createElement('div'),valid=/^\d+$/.test(player.id);
+  const who=node(valid?'a':'span',player.name);
+  who.title=player.name;
+  if(valid){
+   who.href='https://www.battlemetrics.com/players/'+player.id;
+   who.target='_blank';who.rel='noopener noreferrer';
+  }
+  row.append(who,node('span',session),node('span',total));return row
+ }
+ function render(data,stats){
+  const a=data.data.attributes,d=a.details||{},map=d.rust_maps;
+  el('bmName').textContent=a.name;
+  el('bmState').textContent=a.status;el('bmState').dataset.online=String(a.status==='online');
+  el('bmCount').textContent=a.players+' / '+a.maxPlayers+' players';
+  el('bmRank').textContent=a.rank?'Rank #'+a.rank:'';
+  el('bmQueue').textContent=(d.rust_queued_players||0)+' queued';
+  el('bmFill').style.width=Math.min(100,100*a.players/Math.max(1,a.maxPlayers))+'%';
+  const link=el('bmMap'),img=el('bmThumb');
+  link.href=/^https:\/\/rustmaps\.com\/map\//.test(map?.url)?map.url:'https://rustmaps.com/';
+  img.onerror=()=>img.hidden=true;
+  if(/^https:\/\/content\.rustmaps\.com\//.test(map?.thumbnailUrl)){
+   if(img.src!==map.thumbnailUrl){img.hidden=false;img.src=map.thumbnailUrl}
+  }else img.hidden=true;
+  const sessions=(data.included||[]).filter(x=>x.type==='session'&&!x.attributes.stop);
+  const totals=new Map(),current=new Map();
+  for(const x of sessions){
+   const id=x.relationships?.player?.data?.id,name=x.attributes.name||'Unknown',t=Date.parse(x.attributes.start);
+   current.set(id||x.id,{id,name,t})
+  }
+  for(const p of stats?.data||[]){
+   const m=p.relationships?.servers?.data?.find(s=>s.id===server)?.meta;
+   if(!m)continue;
+   totals.set(p.id,m.timePlayed);
+  }
+  const active=[...current.values()].sort((a,b)=>a.t-b.t);
+  const roster=el('bmRoster');
+  roster.replaceChildren(...active.map(p=>line(p,duration((Date.now()-p.t)/1000),duration(totals.get(p.id)))));
+  if(!active.length)roster.textContent=a.players?'Session details unavailable':'No active players';
+  last=Date.now();el('bmSync').textContent='Updated '+stamp(last)+(stats?'':' · Totals unavailable');
+
+ }
+ function reset(){
+  el('bmProfile').href='https://www.battlemetrics.com/servers/rust/'+server;
+  el('bmName').textContent='Rust server '+server;
+  revision++;busy=false;last=next=limitedUntil=0;
+  el('bmRefresh').disabled=!token;
+  el('bmState').textContent=token?'Connecting':'Setup';
+  el('bmState').dataset.online='false';
+  el('bmSync').textContent=token?'Loading server…':'Use ⚙ to enter your API key';
+  el('bmCount').textContent='—';el('bmFill').style.width='0%';
+  for(const id of ['bmRoster','bmRank','bmQueue'])el(id).replaceChildren();
+  el('bmMap').removeAttribute('href');el('bmThumb').hidden=true;el('bmThumb').removeAttribute('src');
+  update()
+ }
+ el('bmGear').onclick=()=>{
+  serverInput.value=server;serverInput.setCustomValidity('');
+  input.placeholder=token?'Leave blank to keep your saved key':'Paste your API key';
+  input.value='';input.setCustomValidity('');
+  notice.textContent=token?'A key is saved. Enter a new key to replace it.':'No key saved.';
+  el('bmClear').hidden=!token;dialog.showModal();serverInput.focus();serverInput.select()
+ };
+ dialog.onclose=()=>{input.value=''};
+ el('bmCancel').onclick=()=>dialog.close();
+ input.oninput=()=>input.setCustomValidity('');
+ function changeKey(value){
+  try{if(value)localStorage.setItem(keyName,value);else localStorage.removeItem(keyName)}
+  catch{notice.textContent='Browser storage is blocked. Allow storage and try again.';return}
+  token=value;input.value='';dialog.close();reset()
+ }
+ el('bmClear').onclick=()=>changeKey('');
+ el('bmForm').onsubmit=e=>{
+  e.preventDefault();
+  const id=serverId(serverInput.value);
+  if(!id){serverInput.setCustomValidity('Enter a numeric ID or a BattleMetrics Rust server URL.');serverInput.reportValidity();return}
+  const value=input.value.trim().replace(/^Bearer\s+/i,'');
+  if(/\s/.test(value)){input.setCustomValidity('Paste a single API key.');input.reportValidity();return}
+  try{localStorage.setItem(serverKey,id)}catch{notice.textContent='Allow browser storage to save the server.';return}
+  server=id;
+  if(value)changeKey(value);
+  else{dialog.close();reset()}
+ };
+ async function request(path,version){
+  const r=await fetch('https://api.battlemetrics.com/'+path,{headers:{Authorization:'Bearer '+token},cache:'no-store',referrerPolicy:'no-referrer',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(!r.ok){if(version===revision&&r.status===429)next=limitedUntil=Date.now()+Math.max(60000,(Number(r.headers.get('retry-after'))||120)*1000);throw Error(String(r.status))}
+  return r.json()
+ }
+ async function update(){
+  if(!token||card.hidden||document.hidden||busy||Date.now()<next)return;
+  const version=revision;busy=true;el('bmRefresh').disabled=true;next=Date.now()+60000;
+  try{
+   const data=await request('servers/'+server+'?include=player,session',version);
+   if(version!==revision)return;
+   const stats=await request('players?filter[servers]='+server+'&include=server&page[size]=100&sort=-lastSeen',version).catch(()=>null);
+   if(version===revision)render(data,stats)
+  }catch(e){
+   if(version!==revision)return;
+   el('bmSync').textContent=(last?'Last update '+stamp(last)+' · ':'')+(['401','403'].includes(e.message)?'Check BattleMetrics access':e.message==='404'?'Server not found · check the ID':e.message==='429'?'Rate limited · retrying':'Unable to refresh · retrying');
+   if(!last)el('bmState').textContent='Unavailable'
+  }finally{if(version===revision){busy=false;el('bmRefresh').disabled=false}}
+ }
+ el('bmRefresh').onclick=()=>{if(Date.now()>=limitedUntil)next=0;update()};
+
+ new MutationObserver(update).observe(card,{attributes:true,attributeFilter:['hidden']});
+ document.addEventListener('visibilitychange',update);setInterval(update,10000);reset()
+})();
+</script></html>
