@@ -1,7 +1,12 @@
 name: Refresh ODOT camera directory
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/refresh_odot.py
+      - .github/workflows/odot.yml
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
