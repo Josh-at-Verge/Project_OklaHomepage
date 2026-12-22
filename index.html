@@ -173,7 +173,13 @@ function attachView(frame,select,i){
  frame.classList.toggle('news',data[i][2]==='News 9');
  const session={};roadSessions.set(frame,session);frame.retryODOT=null;
  select.hidden=!road;select.style.display=road?'':'none';select.replaceChildren();
- if(!road){frame.removeAttribute('srcdoc');frame.src=data[i][1];return}
+ if(!road){
+  frame.removeAttribute('srcdoc');
+  const url=new URL(data[i][1]);
+  // Videstra accepts a playback timeout in minutes. Keep manual pause intact.
+  if(data[i][2]==='KFOR'&&url.hostname==='plynexstar.videstra.live')url.searchParams.set('timeout','1440');
+  frame.src=url.href;return
+ }
  const angles=road[2];
  for(const [dir] of angles)select.append(new Option(dir,dir));
  const last=directions.get(i);if(angles.some(a=>a[0]===last))select.value=last;
