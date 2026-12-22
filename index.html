@@ -41,7 +41,7 @@ html[data-night] #zipForm input{color:inherit}
 <div id="emptyWidgets" hidden>Choose a widget from the <strong>Widgets</strong> dropdown to start this dashboard.</div><div role="status" id="widgetMessage"></div><div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
 <header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
 <div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">KWTV Cameras</option><option value="kfor">KFOR Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
-<div id="cameraStage" class="videoStage"><iframe id="player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+<div id="cameraStage" class="videoStage"><iframe id="player" scrolling="no" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
 <footer><small id="count"></small><label class="kwAuto" hidden title="Reload KWTV players before their five-minute stop. Turn this off to keep a camera paused."><input type="checkbox" checked>KWTV auto-refresh</label><a id="source" target="_blank" rel="noopener"></a></footer>
 </section><section id="mesonet" aria-label="Mesonet">
 <header><h2>Mesonet</h2><select id="mesoMode" aria-label="Mesonet layout"><option value="auto">Auto size</option><option value="local">Local weather</option><option value="plain">Local · no graph</option><option value="small">Small + forecast</option><option value="brief">Small · current</option><option value="fire">Fire weather</option></select></header>
@@ -204,6 +204,7 @@ function attachView(frame,select,i){
  queueMicrotask(syncKwControls);
  const road=roads[i-baseCount];
  frame.classList.toggle('news',data[i][2]==='News 9');
+ frame.classList.toggle('kfor',data[i][2]==='KFOR');
  const session={};roadSessions.set(frame,session);frame.retryODOT=null;
  select.hidden=!road;select.style.display=road?'':'none';select.replaceChildren();
  if(!road){
@@ -1211,6 +1212,8 @@ body.wallMode{overflow:hidden;height:100dvh;display:flex;flex-direction:column;p
 .cell .videoStage{min-height:0}
 .videoStage iframe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:100%;height:100%}
 .cell .videoStage iframe{width:min(100cqw,177.77778cqh)}
+/* KFOR draws a 16:9 video on a white page. Let the stage paint the letterbox. */
+.videoStage iframe.kfor{width:min(100cqw,177.77778cqh);height:min(56.25cqw,100cqh)}
 /* WetMet puts an 8px body margin around its 16:9 player. Keep the full image and controls. */
 .videoStage iframe.news,.cell .videoStage iframe.news{width:calc(min(100cqw,177.77778cqh) + 16px);height:calc(min(56.25cqw,100cqh) + 16px);clip-path:inset(8px round 5px)}
 .cell div{display:flex;align-items:center;gap:3px;background:#2e2f31;color:white;padding:0 4px}
