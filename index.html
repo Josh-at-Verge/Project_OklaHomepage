@@ -42,7 +42,7 @@ html[data-night] #zipForm input{color:inherit}
 <header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
 <div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">KWTV Cameras</option><option value="kfor">KFOR Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
 <div id="cameraStage" class="videoStage"><iframe id="player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
-<footer><small id="count"></small><a id="source" target="_blank" rel="noopener"></a></footer>
+<footer><small id="count"></small><label class="kwAuto" hidden title="Reload KWTV players before their five-minute stop. Turn this off to keep a camera paused."><input type="checkbox" checked>KWTV auto-refresh</label><a id="source" target="_blank" rel="noopener"></a></footer>
 </section><section id="mesonet" aria-label="Mesonet">
 <header><h2>Mesonet</h2><select id="mesoMode" aria-label="Mesonet layout"><option value="auto">Auto size</option><option value="local">Local weather</option><option value="plain">Local · no graph</option><option value="small">Small + forecast</option><option value="brief">Small · current</option><option value="fire">Fire weather</option></select></header>
 <div id="msBody" aria-live="polite"></div></section><section id="nwsCard" hidden aria-label="National Weather Service">
@@ -168,7 +168,40 @@ async function cameraKeys(force=false){
  })().finally(()=>checking=null);
  return checking
 }
+// WetMet stops its embedded player after five minutes. Reload only mounted
+// KWTV frames, one per tick, without touching the current camera selection.
+const kwDue=new WeakMap();
+let kwAuto=true;
+try{kwAuto=localStorage.getItem('kwAuto')!=='off'}catch{}
+function syncKwControls(){
+ for(const label of document.querySelectorAll('.kwAuto')){
+  const host=label.closest('#cameraWidget')||el('feeds');
+  label.hidden=!host?.querySelector('iframe.news[src]');
+  const box=label.querySelector('input');
+  box.checked=kwAuto;
+  box.onchange=()=>{
+   kwAuto=box.checked;
+   try{localStorage.setItem('kwAuto',kwAuto?'on':'off')}catch{}
+   syncKwControls();refreshKw()
+  }
+ }
+}
+function refreshKw(){
+ if(!kwAuto||document.hidden)return;
+ const now=Date.now();
+ for(const frame of document.querySelectorAll('iframe.news[src]')){
+  if(!frame.offsetWidth||!frame.offsetHeight||!(kwDue.get(frame)<=now))continue;
+  kwDue.set(frame,now+275000);
+  frame.src=frame.src;
+  break
+ }
+}
+setInterval(refreshKw,1000);
+document.addEventListener('visibilitychange',refreshKw);
 function attachView(frame,select,i){
+ kwDue.delete(frame);
+ if(data[i][2]==='News 9')kwDue.set(frame,Date.now()+275000);
+ queueMicrotask(syncKwControls);
  const road=roads[i-baseCount];
  frame.classList.toggle('news',data[i][2]==='News 9');
  const session={};roadSessions.set(frame,session);frame.retryODOT=null;
@@ -1162,6 +1195,10 @@ body.wallMode{overflow:hidden;height:100dvh;display:flex;flex-direction:column;p
 .wallMode #strip{position:static;flex:none}
 .wallMode #strip>div{max-width:none}
 #wall:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
+#cameraWidget footer{flex-wrap:wrap;gap:5px}
+.kwAuto:not([hidden]){display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font:12px system-ui;letter-spacing:0}
+.kwAuto[hidden]{display:none!important}
+.kwAuto input{appearance:auto;width:14px;height:14px;margin:0;accent-color:#777}
 #tools{display:flex;align-items:center;gap:7px;padding:4px 8px 6px;flex-wrap:wrap}
 #tools strong{margin-right:auto;font-size:16px}
 #tools select{border:1px solid #95969870;padding:0 6px}
@@ -1188,7 +1225,7 @@ body.wallMode{overflow:hidden;height:100dvh;display:flex;flex-direction:column;p
 <div id="tools"><strong>Camera grid</strong><select class="camType" aria-label="Camera type" id="gridType"><option value="all">All Cameras</option><option value="weather">KWTV Cameras</option><option value="kfor">KFOR Cameras</option><option value="traffic">Traffic Cameras</option></select>
 <select id="size" aria-label="Cameras per page"></select>
 <button id="backPage" aria-label="Previous camera group">‹</button><span id="range"></span><button id="forwardPage" aria-label="Next camera group">›</button>
-<button id="wallMap">Map</button><button id="single">Back to Homepage</button></div>
+<label class="kwAuto" hidden title="Reload KWTV players before their five-minute stop. Turn this off to keep a camera paused."><input type="checkbox" checked>KWTV auto-refresh</label><button id="wallMap">Map</button><button id="single">Back to Homepage</button></div>
 <div id="feeds"></div></div>
 <script>
 (()=>{
