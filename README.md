@@ -4,6 +4,16 @@ A single HTML start page for Oklahoma weather, radar and live cameras. No instal
 
 [Open the live homepage](https://josh-at-verge.github.io/Project_OklaHomepage/)
 
+## Screenshots
+
+[![Yukon dashboard with Mesonet observations, radar, a live ODOT camera and nearby camera locations](docs/screenshots/homepage.jpg)](docs/screenshots/homepage.jpg)
+
+| Camera grid | Camera map | Weather radar |
+| --- | --- | --- |
+| [![Four ODOT traffic cameras near Yukon](docs/screenshots/grid.jpg)](docs/screenshots/grid.jpg) | [![Camera locations around Oklahoma City in Bright mode](docs/screenshots/map.jpg)](docs/screenshots/map.jpg) | [![NWS radar with a two-hour playback timeline](docs/screenshots/radar.jpg)](docs/screenshots/radar.jpg) |
+
+Select an image to view it full size. Weather and alerts shown here are snapshots from the time of capture.
+
 ## Open a local copy
 
 1. [Download index.html](https://raw.githubusercontent.com/Josh-at-Verge/Project_OklaHomepage/main/index.html). If you see source text, use Save As and keep the .html extension.
