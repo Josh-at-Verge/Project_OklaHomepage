@@ -2088,7 +2088,11 @@ function constrain(a,width){
  const [minW,minH]=dimensions(a.id);
 
  a.w=width<650?width:span(a.w,Math.min(width,minW),width);
- a.h=span(a.h,minH,8000);
+ if(a.id==='cameraWidget'){
+   const camera=cards.get(a.id);
+   camera.style.setProperty('--width',a.w+'px');
+   a.h=Math.ceil(camera.getBoundingClientRect().height)||a.h
+ }else a.h=span(a.h,minH,8000);
  a.x=clamp(snap(a.x),0,snap(width-a.w,Math.floor));a.y=Math.max(0,snap(a.y));
  return a
 }
@@ -2175,6 +2179,8 @@ function render(){
 function commit(list,id,old){
  const width=grid.clientWidth;
  if(!custom&&stored)for(const x of stored.list)if((!names[x.id]||['attModem','battle'].includes(x.id))&&!list.some(a=>a.id===x.id))list.push({...x});
+ grid.dataset.layout='custom';
+ if(list.some(a=>a.id==='cameraWidget'))visible('cameraWidget',cards.get('cameraWidget'),true);
  stored={width,list:pack(list,width,id,old),separateRadar:true};
  save();render()
 }
@@ -2206,7 +2212,7 @@ function controls(card,id){
      if(!dir||drag)return;
      e.preventDefault();
      const {list,item,old}=start(id),step=(pitch||12)*(e.shiftKey?4:1);
-     item[resizing?'w':'x']+=dir[0]*step;item[resizing?'h':'y']+=dir[1]*step;
+     item[resizing?'w':'x']+=(resizing&&id==='cameraWidget'?dir[0]||dir[1]:dir[0])*step;item[resizing?'h':'y']+=dir[1]*step;
      commit(list,id,old);message(resizing?item.w+' × '+item.h:label+' moved')
    }
  }
@@ -2233,7 +2239,7 @@ function updateDrag(){
    d.frame=requestAnimationFrame(autoScroll)
  }
  const a=d.item;
- if(d.resizing){a.w=d.old.w+dx;a.h=d.old.h+dy}
+ if(d.resizing){a.w=d.old.w+(a.id==='cameraWidget'&&Math.abs(dy)>Math.abs(dx)?dy*16/9:dx);a.h=d.old.h+dy}
  else{a.x=d.old.x+dx;a.y=d.old.y+dy}
  constrain(a,grid.clientWidth);coordsFor(a);
  grid.style.setProperty('--extent',Math.max(...d.list.map(v=>v.y+v.h))+'px')
@@ -2278,6 +2284,10 @@ document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('cl
  options();save(btn.dataset.preset)
 }));
 new ResizeObserver(()=>{if(grid.clientWidth!==prevWidth)fitScreen()}).observe(grid);
+new ResizeObserver(([entry])=>{
+ const item=placed.find(a=>a.id==='cameraWidget');
+ if(custom&&!drag&&item&&entry.target.offsetWidth&&Math.ceil(entry.target.getBoundingClientRect().height)!==item.h)fitScreen()
+}).observe(cards.get('cameraWidget'));
 
 openDashboard(current);
 })();
@@ -2409,7 +2419,9 @@ openDashboard(current);
 #dashboard:not([data-layout=custom]) #radarWidget{min-height:284px}
 #dashboard:not([data-layout=custom]) #mesonet{min-height:284px}
 #dashboard:not([data-layout=custom]) #mapWidget{min-height:308px}
-#dashboard:not([data-layout=custom]) #cameraWidget{min-height:360px}
+/* The player sets the height. Wrapped controls contribute their actual height. */
+#dashboard[data-layout] #cameraWidget{align-self:start;height:auto;min-height:0;overflow:visible}
+#dashboard[data-layout] #cameraWidget #cameraStage{width:100%;height:auto;min-height:0;aspect-ratio:16/9;flex:none}
 #dashboard #battle{container-type:inline-size;overflow:auto;grid-area:auto;line-height:1.35}
 #dashboard:not([data-layout=custom]) #battle{display:none}
 #dashboard #battle header{display:flex;justify-content:flex-start;gap:5px;align-items:center;padding-bottom:8px}
