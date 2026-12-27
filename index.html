@@ -2711,15 +2711,6 @@ openDashboard(current);
 #dashboard #swSun[aria-pressed=true]{background:#ace4db;color:#142823}
 #spaceWx .swContent{display:flex;flex:1;min-height:0;min-width:0}
 #spaceWx .swBody{min-width:0}
-#spaceWx.swCombined .swContent{gap:10px}
-#spaceWx.swCombined #swMovies{order:1;flex:0 0 clamp(214px,36cqh,26cqw);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
-#spaceWx.swCombined #swMovies article{padding:7px}
-#spaceWx.swCombined #swMovies h3{font-size:14px}
-#spaceWx.swCombined #swMovies video{height:0;flex:1}
-#spaceWx.swCombined .swPanels{grid-template-columns:1fr 1.1fr 1fr}
-#spaceWx.swCombined .swSky{grid-column:auto;max-height:none}
-#spaceWx.swCombined .swBody{font-size:clamp(13px,1cqw,20px)}
-#spaceWx.swCombined #swSun{display:none}
 #spaceWx .swBody[hidden],#swMovies[hidden]{display:none}
 #swMovies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);flex:1;min-height:0;overflow:auto;gap:10px}
 #swMovies article{display:flex;flex-direction:column;min-height:0}
@@ -2804,6 +2795,38 @@ openDashboard(current);
  #spaceWx .swBars{height:10cqh;margin:3px 0}
  #spaceWx td,#spaceWx th{padding:2px 0}
  #spaceWx .swLeft{gap:6px}
+}
+
+/* Wide dashboard: imagery, current scales, then supporting data. */
+#spaceWx.swCombined #swSun{display:none}
+#spaceWx.swCombined .swContent{
+ display:grid;overflow:auto;gap:8px;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-template-rows:minmax(170px,1.45fr) auto auto minmax(155px,1fr);
+ grid-template-areas:"east aurora west" "stamp stamp stamp" "levels levels levels" "kp outlook notices"
+}
+#spaceWx.swCombined :is(#swMovies,.swBody,.swPanels,.swLeft){display:contents}
+#spaceWx.swCombined #swMovies article:first-child{grid-area:west}
+#spaceWx.swCombined #swMovies article:last-child{grid-area:east}
+#spaceWx.swCombined .swSky{grid-area:aurora;min-height:0;max-height:none}
+#spaceWx.swCombined .swSky img{display:block;max-height:none}
+#spaceWx.swCombined #swMovies video{height:0;flex:1}
+#spaceWx.swCombined #swTime{grid-area:stamp}
+#spaceWx.swCombined #swLevels{grid-area:levels;gap:8px}
+#spaceWx.swCombined .swLeft article:first-child{grid-area:kp}
+#spaceWx.swCombined .swLeft article:last-child{grid-area:outlook}
+#spaceWx.swCombined .swNews{grid-area:notices}
+#spaceWx.swCombined article{padding:8px;overflow:auto;font-size:clamp(13px,1cqw,18px)}
+#spaceWx.swCombined #swLevels>div{display:flex;align-items:center;gap:8px;padding:6px 10px;flex-wrap:wrap}
+#spaceWx.swCombined #swLevels b{font-size:21px;margin:0}
+#spaceWx.swCombined #swLevels small{margin-left:auto}
+#spaceWx.swCombined .swBars{height:clamp(45px,12cqh,180px)}
+#spaceWx.swCombined :is(td,th){padding:2px 0}
+@container(max-height:600px){
+ #spaceWx.swCombined .swContent{gap:5px;grid-template-rows:minmax(160px,1fr) auto auto 150px}
+ #spaceWx.swCombined article{padding:6px;font-size:12px}
+ #spaceWx.swCombined #swLevels>div{padding:3px 7px;font-size:12px;gap:5px}
+ #spaceWx.swCombined #swLevels small{font-size:10px}
 }
 </style>
 <script>
