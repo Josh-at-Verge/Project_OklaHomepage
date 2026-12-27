@@ -2828,6 +2828,24 @@ openDashboard(current);
  #spaceWx.swCombined #swLevels>div{padding:3px 7px;font-size:12px;gap:5px}
  #spaceWx.swCombined #swLevels small{font-size:10px}
 }
+/* Use side columns when three square images fit between the data panels. */
+@container (min-width:1600px) and (min-aspect-ratio:3/1){
+ #spaceWx.swCombined .swContent{
+  --media:min(20cqw,calc(100cqh - 140px));
+  grid-template-columns:minmax(0,1fr) repeat(3,var(--media)) minmax(0,1.15fr);
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;
+  grid-template-areas:"kp east aurora west notices" "outlook east aurora west notices" "stamp levels levels levels notices";
+  gap:8px
+ }
+ #spaceWx.swCombined #swTime{align-self:center;text-align:center}
+ #spaceWx.swCombined #swLevels>div{font-size:clamp(12px,.75cqw,18px);padding:7px;gap:6px}
+ #spaceWx.swCombined article{font-size:clamp(13px,min(.85cqw,2.65cqh),20px)}
+ #spaceWx.swCombined .swBars{height:calc(50cqh - 192px)}
+ #spaceWx.swCombined .swSky img{background:#000;border-radius:7px}
+ #spaceWx.swCombined .swLeft article:last-child{display:flex;flex-direction:column}
+ #spaceWx.swCombined #swForecast{flex:1}
+ #spaceWx.swCombined table{height:100%}
+}
 </style>
 <script>
 (()=>{
