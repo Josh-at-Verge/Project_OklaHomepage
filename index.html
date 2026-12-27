@@ -390,6 +390,7 @@ return {raw:d,id,time,temp:d.tair,feels:d.tapp,humidity:d.relh,dew:d.tdew,wind:w
 }
 const camera='<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/>';
 const layers={
+ RADAR:['Weather Radar','#9bde82','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 20 4"/>','https://radar.weather.gov/'],
  KFOR:['KFOR cameras','#66e4c2',camera,'https://kfor.com/kfor-weather-camera-network/'],
  KOCO:['KOCO 5 broadcast','#f7a4cd','<path d="M8 8a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/><circle cx="12" cy="12" r="1.5"/>','https://www.koco.com/article/stream-live-local-news-very-local-koco-youtube-pages/73702063'],
  ODOT:['Oklahoma Traffic','#ffb362','<path d="M7 3 3 21M17 3l4 18M12 3v4m0 4v3m0 4v3"/>','https://oktraffic.org/#/map'],
@@ -402,7 +403,7 @@ for(const [code,[lat,lon,name]] of stations)entries.push({name:name+' · '+code,
 const storage='oklaosint.v1',mobile=matchMedia('(max-width:760px)');
 let pref={};try{pref=JSON.parse(localStorage.getItem(storage))||{}}catch{}
 function save(){try{localStorage.setItem(storage,JSON.stringify(pref))}catch{}}
-const enabled=new Set(pref.layers||Object.keys(layers)),ll=p=>[p[1],p[0]];
+const enabled=new Set(pref.layers||Object.keys(layers).filter(k=>k!=='RADAR')),ll=p=>[p[1],p[0]];
 let origin,visible=[],active=null,map,pin,revision=0,focusGroup=null;
 const node=(t,v)=>{const n=document.createElement(t);if(v!=null)n.textContent=v;return n};
 function icon(kind){const b=node('span');b.className='badge';b.style.setProperty('--c',layers[kind][1]);b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+layers[kind][2]+'</svg>';return b}
@@ -449,9 +450,73 @@ setInterval(()=>{if(active?.kind==='KWTV'&&!document.hidden)show(active,false)},
 for(const [k,[name,color]] of Object.entries(layers)){
  const label=node('label'),input=node('input');input.type='checkbox';input.checked=enabled.has(k);input.value=k;input.setAttribute('aria-label',name);
  input.onchange=()=>{input.checked?enabled.add(k):enabled.delete(k);change()};
- label.style.setProperty('--c',color);label.append(icon(k),name,node('small',entries.filter(x=>x.kind===k).length),input);el('layers').append(label)
+ label.style.setProperty('--c',color);label.append(icon(k),name,node('small',k==='RADAR'?'NWS':entries.filter(x=>x.kind===k).length),input);el('layers').append(label)
 }
+const radar=(()=>{
+const box=node('div'),opacity=node('input'),status=node('small'),link=node('a','NWS ↗');
+box.className='row';box.style.padding='0 0 8px';box.hidden=true;
+link.href=layers.RADAR[3];link.target='_blank';link.rel='noopener';link.style.fontSize='11px';
+opacity.type='range';opacity.min=10;opacity.max=100;opacity.value=pref.radarAlpha||70;
+opacity.setAttribute('aria-label','Radar opacity');opacity.style.cssText='width:78px;padding:0;accent-color:#9bde82;margin-left:auto';
+status.setAttribute('role','status');box.append(status,opacity,link);el('layers').firstElementChild.after(box);
+const zone='America/Chicago';
+const source='camera-reflectivity',layer='camera-radar';
+const service='https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows?service=WMS';
+let on=true,bound=false,scan='',pending,failed=false,ready=false;
+
+on=enabled.has('RADAR');
+function label(){
+ box.hidden=!on;
+ opacity.title='Opacity '+opacity.value+'%';
+  const time=scan?new Date(scan).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:zone,timeZoneName:'short'}):'';
+  status.textContent=failed?'Retrying radar…':!scan?'Loading radar…':
+    (Date.now()-Date.parse(scan)>1200000?'Delayed · ':'')+''+time
+}
+function clear(){
+  if(!ready)return;
+  if(map.getLayer(layer))map.removeLayer(layer);
+  if(map.getSource(source))map.removeSource(source)
+}
+function draw(){
+  if(!ready||!on||!scan||map.getSource(source))return;
+  const tile=service+'&request=GetMap&version=1.1.1&layers=conus_bref_qcd&styles=&format=image/png&transparent=true&srs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&time='+encodeURIComponent(scan);
+  map.addSource(source,{type:'raster',tiles:[tile],tileSize:512,maxzoom:10,bounds:[-130,20,-60,55],attribution:'NOAA / NWS radar'});
+  const before=map.getStyle().layers.find(l=>l.type==='symbol')?.id;
+  map.addLayer({id:layer,type:'raster',source,paint:{'raster-opacity':opacity.value/100,'raster-fade-duration':0}},before)
+}
+async function update(){
+  if(!map||!el('map').clientWidth||!on||document.hidden||pending)return;
+  const controller=pending=new AbortController();
+  try{
+    const r=await fetch(service+'&request=GetCapabilities',{cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});
+    if(!r.ok)throw Error();
+    const xml=new DOMParser().parseFromString(await r.text(),'application/xml');
+    const times=xml.querySelector('Dimension[name="time"]').textContent.trim().split(',').map(t=>Date.parse(t)).filter(Number.isFinite);
+    const latest=new Date(Math.max(...times)).toISOString();
+    if(pending!==controller)return;
+    if(latest!==scan||failed)clear();
+    scan=latest;failed=false;draw()
+  }catch{if(pending===controller){failed=true;clear()}}
+  finally{if(pending===controller){pending=null;label()}}
+}
+function stop(){pending?.abort();pending=null;clear();scan='';failed=false;label()}
+
+opacity.oninput=()=>{
+ if(ready&&map.getLayer(layer))map.setPaintProperty(layer,'raster-opacity',opacity.value/100);
+ pref.radarAlpha=opacity.value;save();label()
+};
+label();
+setInterval(update,120000);
+document.addEventListener('visibilitychange',update);
+return {
+ change(){on=enabled.has('RADAR');if(!on)return stop();label();update()},
+ loading(){ready=false},
+ loaded(){ready=true;if(!on){clear();return}draw();update()},
+ error(e){if(e.sourceId!==source)return false;if(on){failed=true;label()}return true}
+}
+})();
 function change(){
+ radar.change();
  pref.layers=[...enabled];save();focusGroup=null;
  for(const n of el('layers').querySelectorAll('input'))n.checked=enabled.has(n.value);
  filter()
@@ -468,7 +533,7 @@ function directoryList(){
  const list=el('list'),rows=focusGroup||visible;list.replaceChildren();
  el('count').textContent=rows.length+(rows.length===1?' location':' locations');
  if(focusGroup){const back=node('button','← All results');back.onclick=()=>{focusGroup=null;directoryList()};list.append(back)}
- if(!rows.length)list.append(node('p',enabled.size?'No matches. Try a city or station ID.':'Turn on a data source to see locations.'));
+ if(!rows.length)list.append(node('p',[...enabled].some(k=>k!=='RADAR')?'No matches. Try a city or station ID.':'Turn on a data source to see locations.'));
  for(const x of rows){
   const b=node('button'),desc=node('span',x.name);
   desc.append(node('small',layers[x.kind][0]+' · '+x.distance.toFixed(1)+' mi'));
@@ -538,9 +603,9 @@ function init(){
   map=new maplibregl.Map({container:'map',style:url(),center:ll(p),zoom:10,pitch:style.value==='liberty'?48:0,attributionControl:false});
   map.addControl(new maplibregl.NavigationControl(),'top-right');map.addControl(new maplibregl.AttributionControl({compact:true}));
   map.on('moveend',draw);map.on('resize',draw);map.on('load',draw);
-  map.on('style.load',()=>el('error').hidden=true);
-  map.on('error',e=>{if(!e.tile&&!map.isStyleLoaded())mapError()});
-  style.onchange=()=>{pref.style=style.value;save();map.setStyle(url());map.easeTo({pitch:style.value==='liberty'?48:0})}
+  map.on('style.load',()=>{el('error').hidden=true;radar.loaded()});
+  map.on('error',e=>{if(radar.error(e))return;if(!e.tile&&!map.isStyleLoaded())mapError()});
+  style.onchange=()=>{pref.style=style.value;save();radar.loading();map.setStyle(url(),{diff:false});map.easeTo({pitch:style.value==='liberty'?48:0})}
  }catch{mapError()}
  locate(p,z)
 }
