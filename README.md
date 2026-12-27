@@ -12,6 +12,6 @@ Download [index.html](index.html) using GitHub’s Download raw file button and 
 - Zoom into clusters and select a camera or station to see video or weather observations.
 - Switch between bright, dark and 3D maps or use full screen.
 
-KOCO opens its official stream directory from an approximate broadcast location. Individual KOCO camera streams are unverified. Other providers may temporarily take cameras offline or change stream addresses.
+Providers may temporarily take cameras offline or change stream addresses.
 
 See [sources and credits](CREDITS.md).

@@ -392,18 +392,16 @@ const camera='<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6
 const layers={
  RADAR:['Weather Radar','#9bde82','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 20 4"/>','https://radar.weather.gov/'],
  KFOR:['KFOR cameras','#66e4c2',camera,'https://kfor.com/kfor-weather-camera-network/'],
- KOCO:['KOCO 5 broadcast','#f7a4cd','<path d="M8 8a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/><circle cx="12" cy="12" r="1.5"/>','https://www.koco.com/article/stream-live-local-news-very-local-koco-youtube-pages/73702063'],
  ODOT:['Oklahoma Traffic','#ffb362','<path d="M7 3 3 21M17 3l4 18M12 3v4m0 4v3m0 4v3"/>','https://oktraffic.org/#/map'],
  MESO:['OK Mesonet','#77baff','<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0M12 11v7M17 6h3m-3 4h2"/>','https://www.mesonet.org/'],
  KWTV:['News 9 / News On 6','#c6a6ff',camera,'https://www.news9.com/skycam-network']
 };
 const entries=data.map(([name,url,net],i)=>({name:names[i],id:i,point:points[i],kind:net==='News 9'?'KWTV':net,url:net==='ODOT'?url:null}));
-entries.push({name:'Oklahoma City · KOCO 5',kind:'KOCO',point:[35.56256,-97.49]});
 for(const [code,[lat,lon,name]] of stations)entries.push({name:name+' · '+code,code,kind:'MESO',point:[lat,lon]});
 const storage='oklaosint.v1',mobile=matchMedia('(max-width:760px)');
 let pref={};try{pref=JSON.parse(localStorage.getItem(storage))||{}}catch{}
 function save(){try{localStorage.setItem(storage,JSON.stringify(pref))}catch{}}
-const enabled=new Set(pref.layers||Object.keys(layers).filter(k=>k!=='RADAR')),ll=p=>[p[1],p[0]];
+const enabled=new Set(pref.layers?.filter(k=>Object.hasOwn(layers,k))||Object.keys(layers).filter(k=>k!=='RADAR')),ll=p=>[p[1],p[0]];
 let origin,visible=[],active=null,map,pin,revision=0,focusGroup=null;
 const node=(t,v)=>{const n=document.createElement(t);if(v!=null)n.textContent=v;return n};
 function icon(kind){const b=node('span');b.className='badge';b.style.setProperty('--c',layers[kind][1]);b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+layers[kind][2]+'</svg>';return b}
@@ -422,7 +420,7 @@ function show(x,center=true){
  el('source').textContent=label+' · '+x.distance.toFixed(1)+' mi';
  el('source').style.color=color;el('title').textContent=x.name;
  el('link').href=x.url||(x.code?'https://www.mesonet.org/local/weather?stid='+x.code.toLowerCase():url);
- el('detail').hidden=false;box.replaceChildren();el('refresh').hidden=x.kind==='KOCO';
+ el('detail').hidden=false;box.replaceChildren();
  if(x.code){
   box.textContent='Loading station observations…';
   readMeso(x.code).then(o=>{
@@ -433,9 +431,6 @@ function show(x,center=true){
    }
    box.replaceChildren(dl,node('p','Observed '+new Date(o.time).toLocaleString('en-US',{timeZone:'America/Chicago'})+' CT'))
   }).catch(()=>{if(rev===revision)box.textContent='Observations unavailable. Open the station page for details.'})
- }else if(x.kind==='KOCO'){
-  box.append(node('p','Approximate broadcast tower location. KOCO offers live coverage through its own channels. No individual camera feed is connected.'));
-  const a=node('a','KOCO 5 streams on YouTube ↗');a.href='https://www.youtube.com/channel/UCoIhMkbeDRBImkGiA5mZp5A/streams';a.target='_blank';a.rel='noopener';box.append(node('br'),a)
  }else{
   const stage=node('div'),frame=node('iframe'),select=node('select');stage.id='stage';select.id='bearing';select.setAttribute('aria-label','Camera direction');
   frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.scrolling='no';frame.title=x.name;
