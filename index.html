@@ -51,7 +51,19 @@ html[data-night] #zipForm input{color:inherit}
 <div id="wxForecast"><div id="forecastHeading"><strong id="forecastLabel">NWS forecast</strong><a id="fullWx" target="_blank" rel="noopener">Weather.gov ↗</a></div><div id="forecastRows"></div></div></div>
 </section>
 <section id="spaceWx" hidden aria-label="Space Weather">
-<header><h2>Space Weather</h2><a href="https://www.spaceweather.gov/products/alerts-watches-and-warnings" target="_blank" rel="noopener">NOAA ↗</a></header>
+<header><h2>Space Weather</h2><button id="swSun" type="button" aria-controls="swMovies" aria-pressed="false">Sun · 48 h</button><a href="https://www.spaceweather.gov/products/alerts-watches-and-warnings" target="_blank" rel="noopener">NOAA ↗</a></header>
+<div id="swMovies" hidden>
+<article>
+<h3>AIA 193 Å <a href="https://sdo.gsfc.nasa.gov/data/latest48.php?q=0193" target="_blank" rel="noopener">NASA SDO ↗</a></h3>
+<video aria-label="AIA 193 angstroms, last 48 hours" data-channel="0193" muted playsinline controls loop preload="none"></video>
+<small role="status" hidden>Video unavailable. Open NASA SDO above.</small>
+</article>
+<article>
+<h3>AIA 171 Å <a href="https://sdo.gsfc.nasa.gov/data/latest48.php?q=0171" target="_blank" rel="noopener">NASA SDO ↗</a></h3>
+<video aria-label="AIA 171 angstroms, last 48 hours" data-channel="0171" muted playsinline controls loop preload="none"></video>
+<small role="status" hidden>Video unavailable. Open NASA SDO above.</small>
+</article>
+</div>
 <div class="swBody">
 <div id="swTime" role="status">Loading NOAA observations…</div>
 <div id="swLevels"></div>
@@ -2693,7 +2705,25 @@ openDashboard(current);
 </script>
 <style>
 #dashboard #spaceWx{container-type:size;overflow:hidden;grid-area:auto;font:14px/1.4 system-ui;font-variant-numeric:tabular-nums}
-#spaceWx header{justify-content:flex-start;gap:12px}
+#spaceWx header{justify-content:flex-start;gap:8px}
+#dashboard #swSun{width:auto;height:28px;border-radius:14px;padding:0 10px;font:600 12px system-ui}
+#dashboard #swSun[aria-pressed=true]{background:#ace4db;color:#142823}
+#spaceWx .swBody[hidden],#swMovies[hidden]{display:none}
+#swMovies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);flex:1;min-height:0;overflow:auto;gap:10px}
+#swMovies article{display:flex;flex-direction:column;min-height:0}
+#swMovies h3{display:flex;justify-content:space-between;align-items:center}
+#swMovies a{font-size:12px;font-weight:500}
+#swMovies video{display:block;position:static;width:100%;min-height:0;flex:1;object-fit:contain;border-radius:7px;background:black}
+@container(max-width:620px) or (max-aspect-ratio:4/5){
+ #swMovies{display:flex;flex-direction:column}
+ #swMovies article{flex:none;padding:6px}
+ #swMovies video{flex:none;height:min(85cqw, max(135px, calc(100cqh - 114px)))}
+}
+@container(max-width:360px){
+ #spaceWx header a{display:none}
+ #spaceWx header h2{font-size:14px}
+ #dashboard #swSun{padding:0 6px;font-size:11px}
+}
 #spaceWx h2{font-size:17px}
 #spaceWx header a,#spaceWx small,#swTime,#spaceWx time{font-size:12px;opacity:.8}
 #spaceWx .swBody{min-height:0;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}
@@ -2767,6 +2797,26 @@ openDashboard(current);
 <script>
 (()=>{
  const card=el('spaceWx'),root='https://services.swpc.noaa.gov/',img=card.querySelector('img');
+ const sun=el('swSun'),movies=el('swMovies'),overview=card.querySelector('.swBody');
+ const players=[...movies.querySelectorAll('video')];
+ function solarView(on){
+  sun.setAttribute('aria-pressed',String(on));
+  sun.textContent=on?'Overview':'Sun · 48 h';
+  movies.hidden=!on;overview.hidden=on;
+  if(on)movies.scrollTop=0;
+  for(const v of players){
+   if(!on){v.pause();continue}
+   if(!v.src||v.error||Date.now()-Number(v.dataset.loaded)>3600000){
+    v.nextElementSibling.hidden=true;
+    v.dataset.loaded=String(Date.now());
+    v.src='https://sdo.gsfc.nasa.gov/assets/img/latest/mpeg/latest_1024_'+v.dataset.channel+'.mp4'
+   }
+   v.muted=true;v.play().catch(()=>{})
+  }
+ }
+ for(const v of players)v.onerror=()=>{v.nextElementSibling.hidden=false};
+ sun.onclick=()=>solarView(movies.hidden);
+ new MutationObserver(()=>{if(card.hidden&&!movies.hidden)solarView(false)}).observe(card,{attributes:true,attributeFilter:['hidden']});
  const node=(tag,value)=>{const n=document.createElement(tag);if(value!=null)n.textContent=value;return n};
  const accent=v=>['#58b8ad','#e6c253','#ec923e','#e76355','#cb506d','#b272db'][v]||'#90949b';
  const day=s=>s?.slice(5,10).replace('-','/')||'—',pct=n=>n==null?'—':n+'%';
