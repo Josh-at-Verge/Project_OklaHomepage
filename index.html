@@ -50,6 +50,20 @@ html[data-night] #zipForm input{color:inherit}
 <div id="wxContent"><div id="wxNow" aria-live="polite"></div>
 <div id="wxForecast"><div id="forecastHeading"><strong id="forecastLabel">NWS forecast</strong><a id="fullWx" target="_blank" rel="noopener">Weather.gov ↗</a></div><div id="forecastRows"></div></div></div>
 </section>
+<section id="spaceWx" hidden aria-label="Space Weather">
+<header><h2>Space Weather</h2><a href="https://www.spaceweather.gov/products/alerts-watches-and-warnings" target="_blank" rel="noopener">NOAA ↗</a></header>
+<div class="swBody">
+<div id="swTime" role="status">Loading NOAA observations…</div>
+<div id="swLevels"></div>
+<div class="swPanels">
+<div class="swLeft">
+<article><h3>Planetary Kp · 3-hour intervals</h3><div id="swKp">Loading…</div></article>
+<article><h3>Three-day outlook · UTC</h3><div id="swForecast"></div></article>
+</div>
+<article class="swNews"><h3>Recent NOAA bulletins</h3><small>Issue times in UTC · may include expired notices</small><div id="swList">Loading…</div></article>
+<article class="swSky"><h3>Northern aurora forecast</h3><a target="_blank" rel="noopener" href="https://www.spaceweather.gov/products/aurora-30-minute-forecast"><img alt="NOAA northern hemisphere aurora forecast"></a></article>
+</div></div>
+</section>
 <section id="battle" hidden aria-label="BattleMetrics">
 <header><h2>BattleMetrics</h2><button type="button" id="bmGear" title="BattleMetrics settings" aria-label="BattleMetrics settings" aria-haspopup="dialog" aria-controls="bmSettings">&#9881;&#65038;</button><a id="bmProfile" target="_blank" rel="noopener noreferrer" href="https://www.battlemetrics.com/servers/rust/10008992">Rust ↗</a></header>
 <div class="bmWrap">
@@ -1954,7 +1968,7 @@ body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;heigh
 <script>
 (()=>{
 const grid=el('dashboard'),pick=el('addChoice'),mine=el('myWidgets');
-const names={mesonet:'Mesonet',nwsCard:'National Weather Service',cameraWidget:'Cameras',mapWidget:'Map',radarWidget:'Weather Radar',battle:'BattleMetrics',attModem:'ATT Modem'},key='homepageWidgets.v2';
+const names={mesonet:'Mesonet',nwsCard:'National Weather Service',cameraWidget:'Cameras',mapWidget:'Map',radarWidget:'Weather Radar',spaceWx:'Space Weather',battle:'BattleMetrics',attModem:'ATT Modem'},key='homepageWidgets.v2';
 const cards=new Map(Object.keys(names).map(id=>[id,el(id)]));
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),gap=8;
 let stored=null,custom=false,drag=null,timer,placed=[],prevWidth=0;
@@ -2055,6 +2069,7 @@ function snapshot(){
 }
 // Minimum, medium, large and extra-large dimensions, before snapping.
 const widgetSizes={
+ spaceWx:[[300,272],[540,530],[900,620],[1200,760]],
  battle:[[344,520],[546,660],[786,762],[1080,940]],
  nwsCard:[[320,400],[620,424],[872,536],[1160,700]],
  mesonet:[[304,284],[440,520],[784,640],[1064,720]],
@@ -2075,10 +2090,13 @@ function sizeMenu(card,id,label){
  select.title='Choose a size or drag the lower-right corner';
  const hint=new Option('Size','',true,true);hint.disabled=true;select.add(hint);
  ['Small (minimum)','Medium','Large','Extra large'].forEach((name,i)=>select.add(new Option(name,String(i))));
+ if(id==='spaceWx')select.add(new Option('Fill dashboard','4'));
  select.onchange=()=>{
   const index=Number(select.value);select.selectedIndex=0;
   const {list,item,old}=start(id);
-  [item.w,item.h]=dimensions(id,index);
+  if(id==='spaceWx')item.fill=index===4;
+  if(item.fill){item.x=0;item.y=0}
+  else [item.w,item.h]=dimensions(id,index);
   commit(list,id,old);card.scrollTop=0;
   message(label+' · '+item.w+' × '+item.h)
  };
@@ -2086,6 +2104,11 @@ function sizeMenu(card,id,label){
 }
 function constrain(a,width){
  const [minW,minH]=dimensions(a.id);
+ if(a.id==='spaceWx'&&a.fill){
+   a.w=width;a.x=0;
+   a.h=Math.max(minH,Math.floor(innerHeight-grid.getBoundingClientRect().top-scrollY-el('strip').offsetHeight-10));
+   return a
+ }
 
  a.w=width<650?width:span(a.w,Math.min(width,minW),width);
  if(a.id==='cameraWidget'){
@@ -2178,7 +2201,7 @@ function render(){
 }
 function commit(list,id,old){
  const width=grid.clientWidth;
- if(!custom&&stored)for(const x of stored.list)if((!names[x.id]||['attModem','battle'].includes(x.id))&&!list.some(a=>a.id===x.id))list.push({...x});
+ if(!custom&&stored)for(const x of stored.list)if((!names[x.id]||['attModem','battle','spaceWx'].includes(x.id))&&!list.some(a=>a.id===x.id))list.push({...x});
  grid.dataset.layout='custom';
  if(list.some(a=>a.id==='cameraWidget'))visible('cameraWidget',cards.get('cameraWidget'),true);
  stored={width,list:pack(list,width,id,old),separateRadar:true};
@@ -2212,6 +2235,7 @@ function controls(card,id){
      if(!dir||drag)return;
      e.preventDefault();
      const {list,item,old}=start(id),step=(pitch||12)*(e.shiftKey?4:1);
+     if(resizing&&id==='spaceWx')item.fill=false;
      item[resizing?'w':'x']+=(resizing&&id==='cameraWidget'?dir[0]||dir[1]:dir[0])*step;item[resizing?'h':'y']+=dir[1]*step;
      commit(list,id,old);message(resizing?item.w+' × '+item.h:label+' moved')
    }
@@ -2239,7 +2263,7 @@ function updateDrag(){
    d.frame=requestAnimationFrame(autoScroll)
  }
  const a=d.item;
- if(d.resizing){a.w=d.old.w+(a.id==='cameraWidget'&&Math.abs(dy)>Math.abs(dx)?dy*16/9:dx);a.h=d.old.h+dy}
+ if(d.resizing){if(a.id==='spaceWx')a.fill=false;a.w=d.old.w+(a.id==='cameraWidget'&&Math.abs(dy)>Math.abs(dx)?dy*16/9:dx);a.h=d.old.h+dy}
  else{a.x=d.old.x+dx;a.y=d.old.y+dy}
  constrain(a,grid.clientWidth);coordsFor(a);
  grid.style.setProperty('--extent',Math.max(...d.list.map(v=>v.y+v.h))+'px')
@@ -2266,7 +2290,9 @@ window.addEventListener('blur',()=>finish(false));
 function add(type){
  const list=snapshot(),id=type==='note'?'note-'+Date.now():type;
  if(list.some(a=>a.id===id))return;
- const [w,h]=dimensions(id,1);list.push({id,x:0,y:0,w,h});
+ const [w,h]=dimensions(id,1);const full=id==='spaceWx';
+ const y=full&&list.length?snap(Math.max(...list.map(a=>a.y+a.h))+gap,Math.ceil):0;
+ list.push({id,x:0,y,w,h,fill:full});
  commit(list);
 
  const c=cards.get(id);c.scrollIntoView({block:'nearest'});
@@ -2280,9 +2306,10 @@ mine.onclick=()=>{render();save()};
 window.addEventListener('restorecamera',()=>{if(custom&&el('cameraWidget').hidden)add('cameraWidget')});
 document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
  custom=false;mine.setAttribute('aria-pressed','false');el('emptyWidgets').hidden=true;
- for(const [id,c] of cards)visible(id,c,!!names[id]&&id!=='attModem'&&id!=='battle'&&(id!=='mesonet'||inOklahoma)&&(id!=='nwsCard'||!inOklahoma));
+ for(const [id,c] of cards)visible(id,c,!!names[id]&&id!=='attModem'&&id!=='battle'&&id!=='spaceWx'&&(id!=='mesonet'||inOklahoma)&&(id!=='nwsCard'||!inOklahoma));
  options();save(btn.dataset.preset)
 }));
+window.addEventListener('resize',()=>{if(custom&&stored?.list.some(a=>a.fill))fitScreen()});
 new ResizeObserver(()=>{if(grid.clientWidth!==prevWidth)fitScreen()}).observe(grid);
 new ResizeObserver(([entry])=>{
  const item=placed.find(a=>a.id==='cameraWidget');
@@ -2599,4 +2626,140 @@ openDashboard(current);
  new MutationObserver(update).observe(card,{attributes:true,attributeFilter:['hidden']});
  document.addEventListener('visibilitychange',update);setInterval(update,10000);reset()
 })();
-</script></html>
+</script>
+<style>
+#dashboard #spaceWx{container-type:size;overflow:hidden;grid-area:auto;font:14px/1.4 system-ui;font-variant-numeric:tabular-nums}
+#spaceWx header{justify-content:flex-start;gap:12px}
+#spaceWx h2{font-size:17px}
+#spaceWx header a,#spaceWx small,#swTime,#spaceWx time{font-size:12px;opacity:.8}
+#spaceWx .swBody{min-height:0;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}
+#spaceWx .swBody>*{flex-shrink:0}
+#spaceWx article,#swLevels>div{border-radius:10px;background:#858c991c;border:1px solid #858c9926;padding:12px;min-width:0}
+#swLevels,.swPanels,.swLeft{display:grid;gap:10px}
+#swLevels{grid-template-columns:repeat(3,1fr)}
+#swLevels b{font-size:clamp(22px,2.5cqw,42px);line-height:1.2;margin-right:8px}
+#swLevels>div{border-left:4px solid var(--accent)}
+#swLevels strong,#swLevels small,#spaceWx time{display:block}
+#spaceWx h3{margin:0 0 5px;font-size:1.05em}
+.swPanels{flex:1;grid-template-columns:minmax(0,1fr);align-content:start}
+#spaceWx .swNews{overflow:auto}
+#spaceWx details{border-top:1px solid #8884;padding:9px 0;font-size:.95em;overflow-wrap:anywhere}
+#spaceWx summary{cursor:pointer;font-weight:600}
+#spaceWx details p{white-space:pre-wrap;font-weight:400}
+#spaceWx table{width:100%;text-align:right;font-size:.95em;border-collapse:collapse}
+#spaceWx th:first-child{text-align:left}
+#spaceWx td,#spaceWx th{padding:4px 0;border-bottom:1px solid #8883}
+#spaceWx .swSky{display:flex;flex-direction:column}
+#spaceWx .swSky a{display:block;flex:1;min-height:0}
+#spaceWx .swSky img{position:static;width:100%;height:100%;object-fit:contain;max-height:70cqh}
+#spaceWx .swBars{display:flex;align-items:end;gap:3px;height:clamp(54px,14cqh,185px);background:repeating-linear-gradient(to top,#8883 0 1px,transparent 1px 33.333%);margin:8px 0 4px}
+.swBars i{flex:1;min-height:2px;border-radius:3px 3px 0 0}
+@container (min-width:670px) and (min-height:425px){
+ #spaceWx .swPanels{grid-template-columns:1fr 1fr;grid-template-rows:minmax(355px,1fr);min-height:355px;align-content:stretch}
+ #spaceWx .swSky{grid-column:span 2;max-height:430px}
+ #spaceWx .swLeft{grid-template-rows:auto 1fr}
+}
+@container (min-width:1000px) and (min-height:425px){
+ #spaceWx .swPanels{grid-template-columns:1fr 1.1fr 1fr}
+ #spaceWx .swSky{grid-column:auto;max-height:none}
+ #spaceWx .swBody{font-size:clamp(14px,1.1cqw,22px)}
+}
+@container (max-width:669px) or (max-height:424px){
+ #spaceWx .swNews{order:-1;max-height:280px}
+ #spaceWx .swSky{max-height:380px}
+ #swLevels{gap:4px}
+ #swLevels>div{padding:5px;font-size:11px}
+ #swLevels b{display:block}
+ #swLevels span,#swLevels small{display:none}
+ #spaceWx .swBody{font-size:13px}
+}
+@container (max-height:320px){
+ #spaceWx .swLeft,#spaceWx .swSky,#spaceWx .swNews>small,#spaceWx details:not(:first-child){display:none}
+ #spaceWx .swNews{padding:6px}
+ #spaceWx details{padding:3px 0}
+}
+
+#dashboard #spaceWx strong{font-size:1em;letter-spacing:normal}
+#dashboard #spaceWx b{padding:0;background:none;letter-spacing:normal}
+#spaceWx summary time{display:inline}
+#spaceWx summary time:after{content:"";display:block}
+#spaceWx .swLeft{min-width:0}
+#spaceWx .swNews{min-height:0}
+@container (max-width:390px){
+ #dashboard #spaceWx #swLevels strong{font-size:10px;line-height:13px;min-height:26px;overflow-wrap:anywhere}
+ #swLevels>div{padding:4px 2px;border-left-width:2px;text-align:center}
+ #spaceWx header a{font-size:10px}
+}
+@container (min-width:1000px) and (min-height:425px) and (max-height:620px){
+ #spaceWx .swPanels{min-height:280px;grid-template-rows:minmax(280px,1fr)}
+ #spaceWx .swBody{font-size:13px;gap:6px}
+ #swLevels>div,#spaceWx article{padding:7px}
+ #swLevels b{font-size:22px}
+ #spaceWx .swBars{height:10cqh;margin:3px 0}
+ #spaceWx td,#spaceWx th{padding:2px 0}
+ #spaceWx .swLeft{gap:6px}
+}
+</style>
+<script>
+(()=>{
+ const card=el('spaceWx'),root='https://services.swpc.noaa.gov/',img=card.querySelector('img');
+ const node=(tag,value)=>{const n=document.createElement(tag);if(value!=null)n.textContent=value;return n};
+ const accent=v=>['#58b8ad','#e6c253','#ec923e','#e76355','#cb506d','#b272db'][v]||'#90949b';
+ const day=s=>s?.slice(5,10).replace('-','/')||'—',pct=n=>n==null?'—':n+'%';
+ function scales(data){
+  const now=data[0],peak=data[-1];
+  const boxes=Object.entries({G:'Geomagnetic storm',S:'Solar radiation',R:'Radio blackout'}).map(([k,name])=>{
+   const v=now[k].Scale,box=node('div');
+   box.style.setProperty('--accent',accent(v));
+   box.append(node('strong',name),node('b',k+(v??'—')),node('span',now[k].Text||'Unavailable'),node('small','24h peak · '+k+(peak?.[k]?.Scale??'—')));
+   return box
+  });
+  const table=node('table'),days=[data[1],data[2],data[3]];
+  for(const [label,field] of [['Date',d=>day(d.DateStamp)],['Storm',d=>'G'+(d.G.Scale??'—')],['Radiation S1+',d=>pct(d.S.Prob)],['Radio R1–R2',d=>pct(d.R.MinorProb)],['Radio R3+',d=>pct(d.R.MajorProb)]]){
+   const row=table.insertRow();row.append(node('th',label),...days.map(d=>node(label==='Date'?'th':'td',d?field(d):'—')))
+  }
+  el('swLevels').replaceChildren(...boxes);el('swForecast').replaceChildren(table);
+  el('swTime').textContent='NOAA · '+now.DateStamp+' '+now.TimeStamp.slice(0,5)+' UTC'
+ }
+ function geomagnetic(rows){
+  const points=rows.filter(p=>p.Kp!=null&&Number.isFinite(+p.Kp)).slice(-24),last=points.at(-1);
+  if(!last)throw Error();
+  const bars=node('div');bars.className='swBars';
+  for(const p of points){
+   const bar=node('i');bar.style.height=(p.Kp/9*100)+'%';bar.style.background=p.Kp>=5?accent(Math.floor(p.Kp)-4):accent(0);
+   bar.title=p.time_tag.slice(0,16).replace('T',' ')+' UTC · Kp '+p.Kp;bars.append(bar)
+  }
+  el('swKp').replaceChildren(node('strong','Kp '+last.Kp+' / 9'),bars,node('small',day(points[0].time_tag)+' – '+day(last.time_tag)+' · Storm threshold 5'))
+ }
+ function notices(rows){
+  const list=el('swList'),open=new Set([...list.querySelectorAll('details[open]')].map(n=>n.dataset.key));
+  const entries=rows.slice(0,30).map(a=>{
+   const box=node('details'),head=node('summary'),stamp=a.issue_datetime.slice(0,16);
+   box.dataset.key=a.product_id+a.issue_datetime;box.open=open.has(box.dataset.key);
+   head.append(node('time',stamp+' UTC'),a.message.split(/\r?\n/).find(l=>/warning|watch|alert|summary|cancel/i.test(l))||a.product_id);
+   box.append(head,node('p',a.message));return box
+  });
+  list.replaceChildren(...(entries.length?entries:[node('p','No recent bulletins')]))
+ }
+ let next=0,busy=false;
+ async function update(){
+  if(card.hidden||document.hidden||busy||Date.now()<next)return;
+  busy=true;next=Date.now()+300000;
+  img.src=root+'images/animations/ovation/north/latest.jpg?t='+Math.floor(Date.now()/300000);
+  await Promise.all([['noaa-scales',scales,'swTime'],['alerts',notices,'swList'],['noaa-planetary-k-index',geomagnetic,'swKp']].map(async([path,draw,id])=>{
+   try{
+    const r=await fetch(root+'products/'+path+'.json',{signal:AbortSignal.timeout(15000)});
+    if(!r.ok)throw Error();
+    draw(await r.json())
+   }catch{
+    el(id).textContent='NOAA data unavailable · retrying automatically';
+    if(id==='swTime'){el('swLevels').replaceChildren();el('swForecast').replaceChildren()}
+    next=Date.now()+60000
+   }
+  }));busy=false
+ }
+ new MutationObserver(update).observe(card,{attributes:true,attributeFilter:['hidden']});
+ document.addEventListener('visibilitychange',update);setInterval(update,30000);update()
+})();
+</script>
+</html>
