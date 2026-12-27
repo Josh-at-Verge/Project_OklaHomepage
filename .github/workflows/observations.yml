@@ -1,0 +1,36 @@
+name: Refresh OklaOSINT observations
+on:
+  push:
+    branches: [OklaOSINTv2, main]
+    paths:
+      - .github/traffic_v2.py
+      - .github/workflows/observations.yml
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: okla-observations-${{ github.ref }}
+jobs:
+  collect:
+    if: github.ref_name == 'main' || github.ref_name == 'OklaOSINTv2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect public observations
+        run: python3 .github/traffic_v2.py
+      - name: Refresh preview camera addresses
+        if: github.ref_name == 'OklaOSINTv2'
+        run: python3 .github/refresh_odot.py
+      - name: Update the requesting branch
+        run: |
+          git add traffic.json odot.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Refresh public Oklahoma observation snapshot"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
