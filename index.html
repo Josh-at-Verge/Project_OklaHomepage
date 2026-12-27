@@ -28,16 +28,16 @@ html[data-night] #zipForm input{color:inherit}
 @media(max-width:800px){.grid{grid-template-columns:1fr}.hero{display:block}form{margin-top:18px}nav{gap:10px}main{padding:16px 9px}section{padding:15px}header,footer{flex-wrap:wrap}select{font-size:17px}svg{opacity:.52}}
 </style>
 <main>
-<div class="hero">
+<div class="hero" id="homeBanner">
 <svg id="skyArt" role="img" viewBox="0 0 620 120" preserveAspectRatio="xMaxYMid slice"></svg>
 <div><b style="background:none;padding:0;color:#ffcf8b" id="town">Yukon, Oklahoma</b><time id="clock"></time><div id="date"></div></div>
 <form action="https://www.google.com/search"><input type="search" name="q" placeholder="Search Google" aria-label="Search Google" required><button aria-label="Search">→</button></form><nav id="displaySettings" aria-label="Location and appearance"><button id="placeButton" aria-label="Change ZIP code" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><span id="zipLabel">Auto</span></button><select id="theme" aria-label="Color mode" title="Auto follows your system theme"><option>Auto</option><option>Light</option><option>Dark</option></select></nav></div>
-<div id="presets" role="group" aria-label="Widget layout"><strong>Layout</strong>
+<div id="presets" role="group" aria-label="Widget layout"><time id="compactClock"></time><strong>Layout</strong>
 <button data-preset="stack" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h14v7H1z M1 10h14v7H1z M17 1h6v16h-6z"/></svg>Stacked</button>
 <button data-preset="columns" aria-pressed="true"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h5v16H1z M8 1h7v16H8z M17 1h6v16h-6z"/></svg>Columns</button>
 <button data-preset="camera" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h15v9H1z M18 1h5v9h-5z M1 12h22v5H1z"/></svg>Cameras first</button>
 <button data-preset="map" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h6v16H1z M9 1h14v9H9z M9 12h14v5H9z"/></svg>Map first</button>
-<button id="myWidgets" hidden aria-pressed="false">My layout</button><select id="addChoice" aria-label="Add widget" title="Choose a widget to add to this dashboard"><option value="" disabled selected>Widgets</option></select><div id="pageNav" role="group" aria-label="Dashboards"><span id="pageNumber" role="status" aria-live="polite">1 / 1</span><label id="gridLabel"><span>Grid</span><select id="gridSize" aria-label="Grid size" title="Snap widgets to a grid on this dashboard. Sizes include the 8 px gutter."><option value="0">Off</option><option value="8">8 px</option><option value="16">16 px</option><option value="24">24 px</option><option value="32">32 px</option><option value="48">48 px</option><option value="64">64 px</option></select></label><button id="pageLeft" aria-label="Previous dashboard" title="Previous dashboard" disabled>‹</button><button id="pageRight" aria-label="Next dashboard" title="Next dashboard" disabled>›</button><button id="pageNew" aria-label="New dashboard" title="New dashboard">+</button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div></div>
+<button id="myWidgets" hidden aria-pressed="false">My layout</button><select id="addChoice" aria-label="Add widget" title="Choose a widget to add to this dashboard"><option value="" disabled selected>Widgets</option></select><div id="pageNav" role="group" aria-label="Dashboards"><span id="pageNumber" role="status" aria-live="polite">1 / 1</span><label id="gridLabel"><span>Grid</span><select id="gridSize" aria-label="Grid size" title="Snap widgets to a grid on this dashboard. Sizes include the 8 px gutter."><option value="0">Off</option><option value="8">8 px</option><option value="16">16 px</option><option value="24">24 px</option><option value="32">32 px</option><option value="48">48 px</option><option value="64">64 px</option></select></label><button id="pageLeft" aria-label="Previous dashboard" title="Previous dashboard" disabled>‹</button><button id="pageRight" aria-label="Next dashboard" title="Next dashboard" disabled>›</button><button id="pageNew" aria-label="New dashboard" title="New dashboard">+</button><button id="headerToggle" type="button" aria-controls="homeBanner" aria-expanded="true" aria-label="Collapse header and layout controls" title="Collapse header and layout controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m5 17 7-7 7 7M5 5h14"/></svg></button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div></div>
 <div id="emptyWidgets" hidden>Choose a widget from the <strong>Widgets</strong> dropdown to start this dashboard.</div><div role="status" id="widgetMessage"></div><div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
 <header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
 <div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">KWTV Cameras</option><option value="kfor">KFOR Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
@@ -1333,9 +1333,10 @@ let page=0,ids=[];
 function layout(){
 if(wall.hidden)return;
 const n=feeds.childElementCount,w=feeds.clientWidth,h=feeds.clientHeight;
+const barHeight=parseFloat(getComputedStyle(feeds).getPropertyValue('--tileBar'))||26;
 let columns=1,best=-1;
 for(let c=1;c<=n;c++){
-const r=Math.ceil(n/c),cw=w/c-4,ch=h/r-30;
+const r=Math.ceil(n/c),cw=w/c-4,ch=h/r-barHeight-4;
 const score=Math.min(cw,Math.max(0,ch)*16/9)*(n/(r*c))**0.6;
 if(score>best){best=score;columns=c}
 }
@@ -2032,6 +2033,21 @@ body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;heigh
 @media(max-width:480px){#presets #pageNav #screenMode span,#gridLabel span{display:none}#pageNav{gap:3px}#gridLabel{margin:0}#presets #pageNav button:not(#screenMode){width:30px}}
 #pageNav{margin-left:auto;display:flex;align-items:center;gap:4px;flex:none}
 #presets #pageNav button:not(#screenMode){width:2em;padding:0;font-size:calc(17 * var(--u,1px));line-height:1}
+#compactClock{display:none}
+#presets #headerToggle svg{width:17px;height:17px}
+#headerToggle[aria-expanded=false] svg{transform:rotate(180deg)}
+html.compactHeader #homeBanner,html.compactHeader #presets>:is(strong,[data-preset],#myWidgets),html.compactHeader #gridLabel{display:none}
+html.compactHeader body:not(.wallMode) #presets{display:flex;align-items:center;gap:6px;margin-top:0}
+html.compactHeader #compactClock{display:block;font:650 15px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0 5px}
+html.compactHeader #presets #pageNav{margin-left:auto}
+html.compactHeader #presets #pageNav button,html.compactHeader #presets #addChoice{height:30px}
+html.compactHeader #dashboard{margin-top:6px}
+@media(max-width:600px){
+ html.compactHeader #compactClock,html.compactHeader #presets #pageNav #screenMode span{display:none}
+ html.compactHeader #presets #addChoice{width:85px;padding:0 3px}
+ html.compactHeader #presets #pageNav{gap:2px}
+ html.compactHeader #presets #pageNav button:not(#screenMode){width:29px}
+}
 #pageNav button:disabled{opacity:.46;cursor:default}
 #pageNumber{font:600 calc(13 * var(--u,1px)) system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;min-width:3em}
 #presets #pageNav #screenMode{margin-left:5px}
@@ -2069,6 +2085,23 @@ if(stored&&!stored.separateRadar&&stored.list.some(x=>['mesonet','nwsCard'].incl
  stored.list.push({id:'radarWidget',x:wx.x,y:wx.y+wx.h+8,w:wx.w,h:height});
  stored.separateRadar=true
 }
+const headerToggle=el('headerToggle'),compactKey='homepage.compactHeader';
+function setCompactHeader(compact){
+ document.documentElement.classList.toggle('compactHeader',compact);
+ headerToggle.setAttribute('aria-expanded',String(!compact));
+ headerToggle.title=(compact?'Expand':'Collapse')+' header and layout controls';
+ headerToggle.setAttribute('aria-label',headerToggle.title);
+ el('compactClock').textContent=el('clock').textContent
+}
+try{setCompactHeader(localStorage.getItem(compactKey)==='1')}catch{}
+new MutationObserver(()=>{el('compactClock').textContent=el('clock').textContent})
+ .observe(el('clock'),{childList:true,characterData:true,subtree:true});
+headerToggle.onclick=()=>{
+ const compact=headerToggle.getAttribute('aria-expanded')==='true';
+ setCompactHeader(compact);
+ try{localStorage.setItem(compactKey,compact?'1':'0')}catch{}
+ if(custom)fitScreen()
+};
 const gridSelect=el('gridSize');
 let pitch=0;
 function setGrid(value){
@@ -2161,17 +2194,18 @@ function dimensions(id,index=0){
  const scale=Math.max(1,parseFloat(getComputedStyle(el('gridSize')).height)/32||1);
  return size.map(n=>Math.ceil(n*scale))
 }
+const supportsFill=id=>id==='spaceWx'||id==='mesonet';
 function sizeMenu(card,id,label){
  const select=document.createElement('select');
  select.className='widgetSize';select.setAttribute('aria-label',label+' size');
  select.title='Choose a size or drag the lower-right corner';
  const hint=new Option('Size','',true,true);hint.disabled=true;select.add(hint);
  ['Small (minimum)','Medium','Large','Extra large'].forEach((name,i)=>select.add(new Option(name,String(i))));
- if(id==='spaceWx')select.add(new Option('Fill dashboard','4'));
+ if(supportsFill(id))select.add(new Option('Fill dashboard','4'));
  select.onchange=()=>{
   const index=Number(select.value);select.selectedIndex=0;
   const {list,item,old}=start(id);
-  if(id==='spaceWx')item.fill=index===4;
+  if(supportsFill(id))item.fill=index===4;
   if(item.fill){item.x=0;item.y=0}
   else [item.w,item.h]=dimensions(id,index);
   commit(list,id,old);card.scrollTop=0;
@@ -2181,7 +2215,7 @@ function sizeMenu(card,id,label){
 }
 function constrain(a,width){
  const [minW,minH]=dimensions(a.id);
- if(a.id==='spaceWx'&&a.fill){
+ if(supportsFill(a.id)&&a.fill){
    a.w=width;a.x=0;
    a.h=Math.max(minH,Math.floor(innerHeight-grid.getBoundingClientRect().top-scrollY-el('strip').offsetHeight-10));
    return a
@@ -2224,6 +2258,7 @@ function pack(list,width,priority,old){
 }
 function coordsFor(item){
  const card=cards.get(item.id);
+ card.toggleAttribute('data-fill',!!item.fill);
  for(const [name,k] of [['left','x'],['top','y'],['width','w'],['height','h']])card.style.setProperty('--'+name,item[k]+'px')
 }
 function paint(list){
@@ -2312,7 +2347,7 @@ function controls(card,id){
      if(!dir||drag)return;
      e.preventDefault();
      const {list,item,old}=start(id),step=(pitch||12)*(e.shiftKey?4:1);
-     if(resizing&&id==='spaceWx')item.fill=false;
+     if(resizing&&supportsFill(id))item.fill=false;
      item[resizing?'w':'x']+=(resizing&&id==='cameraWidget'?dir[0]||dir[1]:dir[0])*step;item[resizing?'h':'y']+=dir[1]*step;
      commit(list,id,old);message(resizing?item.w+' × '+item.h:label+' moved')
    }
@@ -2340,7 +2375,7 @@ function updateDrag(){
    d.frame=requestAnimationFrame(autoScroll)
  }
  const a=d.item;
- if(d.resizing){if(a.id==='spaceWx')a.fill=false;a.w=d.old.w+(a.id==='cameraWidget'&&Math.abs(dy)>Math.abs(dx)?dy*16/9:dx);a.h=d.old.h+dy}
+ if(d.resizing){if(supportsFill(a.id))a.fill=false;a.w=d.old.w+(a.id==='cameraWidget'&&Math.abs(dy)>Math.abs(dx)?dy*16/9:dx);a.h=d.old.h+dy}
  else{a.x=d.old.x+dx;a.y=d.old.y+dy}
  constrain(a,grid.clientWidth);coordsFor(a);
  grid.style.setProperty('--extent',Math.max(...d.list.map(v=>v.y+v.h))+'px')
@@ -2367,7 +2402,7 @@ window.addEventListener('blur',()=>finish(false));
 function add(type){
  const list=snapshot(),id=type==='note'?'note-'+Date.now():type;
  if(list.some(a=>a.id===id))return;
- const [w,h]=dimensions(id,1);const full=id==='spaceWx';
+ const [w,h]=dimensions(id,1);const full=id==='spaceWx'||(id==='mesonet'&&!list.length);
  const y=full&&list.length?snap(Math.max(...list.map(a=>a.y+a.h))+gap,Math.ceil):0;
  list.push({id,x:0,y,w,h,fill:full});
  commit(list);
@@ -2382,11 +2417,15 @@ window.addEventListener('zipchange',options);
 mine.onclick=()=>{render();save()};
 window.addEventListener('restorecamera',()=>{if(custom&&el('cameraWidget').hidden)add('cameraWidget')});
 document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
+ for(const card of cards.values())card.removeAttribute('data-fill');
  custom=false;mine.setAttribute('aria-pressed','false');el('emptyWidgets').hidden=true;
  for(const [id,c] of cards)visible(id,c,!!names[id]&&id!=='attModem'&&id!=='battle'&&id!=='spaceWx'&&(id!=='mesonet'||inOklahoma)&&(id!=='nwsCard'||!inOklahoma));
  options();save(btn.dataset.preset)
 }));
-window.addEventListener('resize',()=>{if(custom&&stored?.list.some(a=>a.fill))fitScreen()});
+function refitDashboard(){if(custom&&stored?.list.some(a=>a.fill))fitScreen()}
+window.addEventListener('resize',refitDashboard);
+const fillObserver=new ResizeObserver(refitDashboard);
+for(const id of ['homeBanner','presets','strip'])fillObserver.observe(el(id));
 new ResizeObserver(()=>{if(grid.clientWidth!==prevWidth)fitScreen()}).observe(grid);
 new ResizeObserver(([entry])=>{
  const item=placed.find(a=>a.id==='cameraWidget');
@@ -2711,15 +2750,6 @@ openDashboard(current);
 #dashboard #swSun[aria-pressed=true]{background:#ace4db;color:#142823}
 #spaceWx .swContent{display:flex;flex:1;min-height:0;min-width:0}
 #spaceWx .swBody{min-width:0}
-#spaceWx.swCombined .swContent{gap:10px}
-#spaceWx.swCombined #swMovies{order:1;flex:0 0 clamp(214px,36cqh,26cqw);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
-#spaceWx.swCombined #swMovies article{padding:7px}
-#spaceWx.swCombined #swMovies h3{font-size:14px}
-#spaceWx.swCombined #swMovies video{height:0;flex:1}
-#spaceWx.swCombined .swPanels{grid-template-columns:1fr 1.1fr 1fr}
-#spaceWx.swCombined .swSky{grid-column:auto;max-height:none}
-#spaceWx.swCombined .swBody{font-size:clamp(13px,1cqw,20px)}
-#spaceWx.swCombined #swSun{display:none}
 #spaceWx .swBody[hidden],#swMovies[hidden]{display:none}
 #swMovies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);flex:1;min-height:0;overflow:auto;gap:10px}
 #swMovies article{display:flex;flex-direction:column;min-height:0}
@@ -2805,6 +2835,56 @@ openDashboard(current);
  #spaceWx td,#spaceWx th{padding:2px 0}
  #spaceWx .swLeft{gap:6px}
 }
+
+/* Wide dashboard: imagery, current scales, then supporting data. */
+#spaceWx.swCombined #swSun{display:none}
+#spaceWx.swCombined .swContent{
+ display:grid;overflow:auto;gap:8px;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-template-rows:minmax(170px,1.45fr) auto auto minmax(155px,1fr);
+ grid-template-areas:"east aurora west" "stamp stamp stamp" "levels levels levels" "kp outlook notices"
+}
+#spaceWx.swCombined :is(#swMovies,.swBody,.swPanels,.swLeft){display:contents}
+#spaceWx.swCombined #swMovies article:first-child{grid-area:west}
+#spaceWx.swCombined #swMovies article:last-child{grid-area:east}
+#spaceWx.swCombined .swSky{grid-area:aurora;min-height:0;max-height:none}
+#spaceWx.swCombined .swSky img{display:block;max-height:none}
+#spaceWx.swCombined #swMovies video{height:0;flex:1}
+#spaceWx.swCombined #swTime{grid-area:stamp}
+#spaceWx.swCombined #swLevels{grid-area:levels;gap:8px}
+#spaceWx.swCombined .swLeft article:first-child{grid-area:kp}
+#spaceWx.swCombined .swLeft article:last-child{grid-area:outlook}
+#spaceWx.swCombined .swNews{grid-area:notices}
+#spaceWx.swCombined article{padding:8px;overflow:auto;font-size:clamp(13px,1cqw,18px)}
+#spaceWx.swCombined #swLevels>div{display:flex;align-items:center;gap:8px;padding:6px 10px;flex-wrap:wrap}
+#spaceWx.swCombined #swLevels b{font-size:21px;margin:0}
+#spaceWx.swCombined #swLevels small{margin-left:auto}
+#spaceWx.swCombined .swBars{height:clamp(45px,12cqh,180px)}
+#spaceWx.swCombined :is(td,th){padding:2px 0}
+@container(max-height:600px){
+ #spaceWx.swCombined .swContent{gap:5px;grid-template-rows:minmax(160px,1fr) auto auto 150px}
+ #spaceWx.swCombined article{padding:6px;font-size:12px}
+ #spaceWx.swCombined #swLevels>div{padding:3px 7px;font-size:12px;gap:5px}
+ #spaceWx.swCombined #swLevels small{font-size:10px}
+}
+/* Use side columns when three square images fit between the data panels. */
+@container (min-width:1600px) and (min-aspect-ratio:3/1){
+ #spaceWx.swCombined .swContent{
+  --media:min(20cqw,calc(100cqh - 140px));
+  grid-template-columns:minmax(0,1fr) repeat(3,var(--media)) minmax(0,1.15fr);
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;
+  grid-template-areas:"kp east aurora west notices" "outlook east aurora west notices" "stamp levels levels levels notices";
+  gap:8px
+ }
+ #spaceWx.swCombined #swTime{align-self:center;text-align:center}
+ #spaceWx.swCombined #swLevels>div{font-size:clamp(12px,.75cqw,18px);padding:7px;gap:6px}
+ #spaceWx.swCombined article{font-size:clamp(13px,min(.85cqw,2.65cqh),20px)}
+ #spaceWx.swCombined .swBars{height:calc(50cqh - 192px)}
+ #spaceWx.swCombined .swSky img{background:#000;border-radius:7px}
+ #spaceWx.swCombined .swLeft article:last-child{display:flex;flex-direction:column}
+ #spaceWx.swCombined #swForecast{flex:1}
+ #spaceWx.swCombined table{height:100%}
+}
 </style>
 <script>
 (()=>{
@@ -2832,7 +2912,7 @@ openDashboard(current);
  for(const v of players)v.onerror=()=>{v.nextElementSibling.hidden=false};
  sun.onclick=()=>solarView(movies.hidden);
  new ResizeObserver(([{contentRect:r}])=>{
-  const combined=!card.hidden&&r.width>=1050&&r.height>=465;
+  const combined=!card.hidden&&((r.width>=1050&&r.height>=465)||(r.width>=600&&r.height>=1450&&r.width/r.height<=.8));
   if(combined!==card.classList.contains('swCombined'))solarView(combined,combined)
  }).observe(card);
  new MutationObserver(()=>{if(card.hidden&&!movies.hidden)solarView(false)}).observe(card,{attributes:true,attributeFilter:['hidden']});
@@ -2896,4 +2976,91 @@ openDashboard(current);
  document.addEventListener('visibilitychange',update);setInterval(update,30000);update()
 })();
 </script>
+<style>
+#dashboard[data-layout=custom] #mesonet[data-fill]{container-type:size;gap:8px}
+#dashboard #mesonet[data-fill] #msBody{
+ flex:1;min-height:0;display:grid;gap:clamp(8px,1cqh,22px);
+ font-size:clamp(15px,min(1.55cqw,2.55cqh),42px);
+ grid-template-rows:minmax(0,1.5fr) auto minmax(0,1fr);
+ grid-template-columns:minmax(0,1fr)
+}
+#dashboard #mesonet[data-fill] #msBody :is(time,small){font-size:.84em}
+#mesonet[data-fill] .msGrid{min-height:0;grid-template-rows:minmax(0,1fr)}
+#mesonet[data-fill] :is(.msInfo,.msPlot,.msPeriods){overflow:auto;min-width:0;min-height:0}
+#mesonet[data-fill] .msInfo{padding:.65em;display:flex;flex-direction:column}
+#mesonet[data-fill] dl{flex:1;align-content:space-evenly;gap:.12em .4em}
+#mesonet[data-fill] .msInfo .reading strong{font-size:2.55em}
+#mesonet[data-fill] .msTitle{margin:0;align-items:center}
+#mesonet[data-fill] .msPeriods{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr);gap:.45em}
+#mesonet[data-fill] .msPeriods article{align-content:center;padding:.5em;overflow-wrap:anywhere}
+#mesonet[data-fill] .msPlot{text-align:center;padding:.45em}
+#dashboard #mesonet[data-fill] #msBody .msPlot svg{height:calc(100% - 3.6em);max-height:none;min-height:90px}
+#mesonet[data-fill] #msBody:not(:has(.msPeriods)){grid-template-rows:1fr}
+#mesonet[data-fill] #msBody:not(:has(.msPlot)) .msGrid:not(:has(.msFire)){grid-template-columns:1fr}
+@container(min-aspect-ratio:5/2){
+ #dashboard #mesonet[data-fill] #msBody:has(.msPeriods){grid-template-columns:1.35fr 1fr;grid-template-rows:auto minmax(0,1fr);font-size:clamp(14px,3.6cqh,34px)}
+ #mesonet[data-fill] #msBody:has(.msPeriods) .msGrid{grid-row:1/3;grid-template-columns:1fr 1.65fr}
+ #mesonet[data-fill] .msPeriods article b{flex-direction:column}
+}
+@container(max-aspect-ratio:4/5){
+ #dashboard #mesonet[data-fill] #msBody{font-size:clamp(16px,3.45cqw,35px);grid-template-rows:minmax(0,1.27fr) auto minmax(0,1fr)}
+ #mesonet[data-fill] .msGrid:has(.msPlot),#mesonet[data-fill] .msGrid:has(.msFire){grid-template-columns:1fr;grid-template-rows:1.3fr 1fr}
+ #mesonet[data-fill] .msPeriods{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #mesonet[data-fill] .msPeriods b{flex-direction:column}
+ #spaceWx.swCombined .swContent{
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(250px,1fr) minmax(370px,1.55fr) auto auto minmax(230px,.87fr) minmax(300px,1.2fr);
+  grid-template-areas:"east west" "aurora aurora" "stamp stamp" "levels levels" "kp outlook" "notices notices"
+ }
+ #spaceWx.swCombined .swSky{background:#090a0d;color:white}
+ #spaceWx.swCombined article{font-size:clamp(16px,2.5cqw,32px)}
+ #spaceWx.swCombined #swLevels>div{display:grid;font-size:clamp(14px,2.3cqw,28px)}
+ #spaceWx.swCombined #swLevels small{margin:0}
+ #spaceWx.swCombined .swBars{height:8cqh}
+}
+@media(min-width:600px) and (max-aspect-ratio:1/2){
+ #atlas #layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 32%}
+ #atlas #directory{grid-row:2;overflow:auto}
+ #atlas #map{grid-row:1}
+ #tools,#radarDialog header,#radarDialog footer,#presets{flex-wrap:wrap}
+ #presets #pageNav button,#presets #addChoice,#radarDialog button,#tools button{min-height:40px}
+}
+@media(min-width:2200px) and (max-height:800px){
+ #presets #pageNav button,#presets #addChoice,#tools button,#radarDialog button{min-height:38px}
+ #atlas{height:96dvh}
+}
+@media(min-width:3000px) and (min-height:1600px){
+ #dashboard [data-fill] header h2,#radarDialog #radarTitle,#atlas h2{font-size:34px}
+ #dashboard [data-fill] .widgetSize{width:114px;height:46px;font-size:22px;right:36px}
+ #dashboard [data-fill] header{min-height:52px;padding-right:158px}
+ #dashboard [data-fill] header select,#dashboard [data-fill] header a,#radarDialog button,#radarDialog #radarClose,#radarDialog footer,#radarDialog header p,#atlas button,#atlas select,#atlas input,#atlas #directory,#strip #headline,#strip strong{font-size:24px}
+ #dashboard [data-fill] header select,#radarDialog button,#atlas button,#atlas select{height:auto;min-height:52px}
+ #spaceWx.swCombined article,#spaceWx.swCombined #swLevels>div{font-size:32px;padding:18px}
+ #spaceWx.swCombined :is(time,small,#swTime,#swMovies a){font-size:23px}
+ #spaceWx.swCombined #swLevels b{font-size:44px}
+ #spaceWx.swCombined .swBars{height:12cqh}
+ #spaceWx.swCombined .swContent{gap:18px}
+ #radarDialog input[type=range]{height:42px}
+}
+#feeds .cell{grid-template-rows:var(--tileBar,26px) minmax(0,1fr)}
+@media(min-width:600px) and (max-aspect-ratio:1/2),(min-aspect-ratio:3/1) and (min-width:2200px){
+ #feeds{--tileBar:36px}
+ #feeds .cell button{width:34px;height:34px;font-size:20px}
+ #feeds .cell select{font-size:15px;height:34px}
+ #atlas{width:98vw;height:96dvh}
+ #atlas header{flex-wrap:wrap;gap:6px}
+ #atlas #directory{overflow:auto}
+ #atlas #directory>*{flex-shrink:0}
+ #atlas #list{overflow:visible}
+ #dashboard #mesonet[data-fill] header select{min-height:36px}
+}
+@media(min-width:3000px) and (min-height:1600px){
+ #feeds{--tileBar:52px}
+ #feeds .cell select,#feeds .cell small{font-size:22px}
+ #feeds .cell button{width:48px;height:48px;font-size:30px}
+ #dashboard #mesonet[data-fill] #msBody{grid-template-rows:minmax(0,1.24fr) auto minmax(0,1fr)}
+ #dashboard #mesonet[data-fill] #msBody:not(:has(.msPeriods)){grid-template-rows:1fr}
+ #dashboard #mesonet[data-fill] .msPeriods{font-size:.9em}
+}
+</style>
+
 </html>
