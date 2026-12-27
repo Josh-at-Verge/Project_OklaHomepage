@@ -1,17 +1,25 @@
-# OklaOSINT
+# OklaOSINTv2
 
-Explore Oklahoma traffic cameras, local broadcast cameras and Mesonet observations on one interactive map.
+Explore Oklahoma cameras, weather, road conditions and public data in a single browser map.
 
-![OklaOSINT map](docs/screenshots/oklaosint.jpg)
+![Oklahoma county lines, earthquake locations and wildland fire incidents](docs/screenshots/oklaosint-v2.jpg)
 
-Download [index.html](index.html) using GitHub’s Download raw file button and open it in a modern browser. An internet connection is required for maps, observations and video. No build or server is required.
+Download [index.html](index.html) using GitHub’s Download raw file button. Open it in a current WebGL-enabled browser with an internet connection. No installation, Node.js or server is needed to use the map.
 
-- Turn on Weather Radar for the latest NWS reflectivity mosaic. Adjust opacity with the slider. The scan time appears in Central time and the map checks for updates every two minutes.
-- Choose sources in the layer panel. The browser remembers your selection.
-- Search the directory, enter a ZIP code or use your location. Location access depends on browser permissions.
-- Zoom into clusters and select a camera or station to see video or weather observations.
-- Switch between bright, dark and 3D maps or use full screen.
+## Explore
 
-Providers may temporarily take cameras offline or change stream addresses.
+- Set the reference ZIP code or choose Use location. Local and Statewide change the map extent.
+- Expand a category and select layers. Core enables the cameras, stations and radar. None clears the map. Display preferences are saved in this browser.
+- Select a report, polygon or observation, then **Nearby cameras**. Distances are measured from the clicked point. Choose one of five nearby cameras to start playback.
+- Select Station readings and choose a measurement. Shading estimates values between stations. Zoom in for more labels. Wind arrows point downwind.
+- Numbers beside layers show records loaded, including records outside the viewport. A zero means the source returned no matching records. Unavailable indicates a failed request. Stale feed means data failed a freshness check.
 
-See [sources and credits](CREDITS.md).
+## Optional data
+
+Traffic flow uses a personal TomTom key entered in Transportation. The page keeps the key in memory and sends it to TomTom for map tiles.
+
+Traffic reports, highway signs and aircraft positions use a [short-lived snapshot](SOURCES.md). The preview branch receives a snapshot when its collector changes. Regular GitHub Actions schedules start after the workflow reaches the default branch. In the meantime, run `python .github/traffic_v2.py` with Python 3.9+ and select the resulting `traffic.json` under Transportation. The optional collector uses only the Python standard library.
+
+Local data files accepts GeoJSON exports in longitude, latitude order. Choose a category and file. Each file replaces the corresponding local layer. Files remain in the tab and are cleared on reload. The limit is 5 MB and 5,000 features per file.
+
+See [coverage and limitations](SOURCES.md) and [credits](CREDITS.md). Confirm urgent information with the issuing agency. The page does not deliver emergency notifications.
