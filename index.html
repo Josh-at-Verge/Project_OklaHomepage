@@ -52,6 +52,7 @@ html[data-night] #zipForm input{color:inherit}
 </section>
 <section id="spaceWx" hidden aria-label="Space Weather">
 <header><h2>Space Weather</h2><button id="swSun" type="button" aria-controls="swMovies" aria-pressed="false">Sun · 48 h</button><a href="https://www.spaceweather.gov/products/alerts-watches-and-warnings" target="_blank" rel="noopener">NOAA ↗</a></header>
+<div class="swContent">
 <div id="swMovies" hidden>
 <article>
 <h3>AIA 193 Å <a href="https://sdo.gsfc.nasa.gov/data/latest48.php?q=0193" target="_blank" rel="noopener">NASA SDO ↗</a></h3>
@@ -74,7 +75,7 @@ html[data-night] #zipForm input{color:inherit}
 </div>
 <article class="swNews"><h3>Recent NOAA bulletins</h3><small>Issue times in UTC · may include expired notices</small><div id="swList">Loading…</div></article>
 <article class="swSky"><h3>Northern aurora forecast</h3><a target="_blank" rel="noopener" href="https://www.spaceweather.gov/products/aurora-30-minute-forecast"><img alt="NOAA northern hemisphere aurora forecast"></a></article>
-</div></div>
+</div></div></div>
 </section>
 <section id="battle" hidden aria-label="BattleMetrics">
 <header><h2>BattleMetrics</h2><button type="button" id="bmGear" title="BattleMetrics settings" aria-label="BattleMetrics settings" aria-haspopup="dialog" aria-controls="bmSettings">&#9881;&#65038;</button><a id="bmProfile" target="_blank" rel="noopener noreferrer" href="https://www.battlemetrics.com/servers/rust/10008992">Rust ↗</a></header>
@@ -2708,6 +2709,17 @@ openDashboard(current);
 #spaceWx header{justify-content:flex-start;gap:8px}
 #dashboard #swSun{width:auto;height:28px;border-radius:14px;padding:0 10px;font:600 12px system-ui}
 #dashboard #swSun[aria-pressed=true]{background:#ace4db;color:#142823}
+#spaceWx .swContent{display:flex;flex:1;min-height:0;min-width:0}
+#spaceWx .swBody{min-width:0}
+#spaceWx.swCombined .swContent{gap:10px}
+#spaceWx.swCombined #swMovies{order:1;flex:0 0 clamp(214px,36cqh,26cqw);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+#spaceWx.swCombined #swMovies article{padding:7px}
+#spaceWx.swCombined #swMovies h3{font-size:14px}
+#spaceWx.swCombined #swMovies video{height:0;flex:1}
+#spaceWx.swCombined .swPanels{grid-template-columns:1fr 1.1fr 1fr}
+#spaceWx.swCombined .swSky{grid-column:auto;max-height:none}
+#spaceWx.swCombined .swBody{font-size:clamp(13px,1cqw,20px)}
+#spaceWx.swCombined #swSun{display:none}
 #spaceWx .swBody[hidden],#swMovies[hidden]{display:none}
 #swMovies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);flex:1;min-height:0;overflow:auto;gap:10px}
 #swMovies article{display:flex;flex-direction:column;min-height:0}
@@ -2799,10 +2811,13 @@ openDashboard(current);
  const card=el('spaceWx'),root='https://services.swpc.noaa.gov/',img=card.querySelector('img');
  const sun=el('swSun'),movies=el('swMovies'),overview=card.querySelector('.swBody');
  const players=[...movies.querySelectorAll('video')];
- function solarView(on){
+ function solarView(on,combined=false){
+  card.classList.toggle('swCombined',combined);
+  overview.hidden=on&&!combined;
   sun.setAttribute('aria-pressed',String(on));
   sun.textContent=on?'Overview':'Sun · 48 h';
-  movies.hidden=!on;overview.hidden=on;
+  if(movies.hidden===!on)return;
+  movies.hidden=!on;
   if(on)movies.scrollTop=0;
   for(const v of players){
    if(!on){v.pause();continue}
@@ -2816,6 +2831,10 @@ openDashboard(current);
  }
  for(const v of players)v.onerror=()=>{v.nextElementSibling.hidden=false};
  sun.onclick=()=>solarView(movies.hidden);
+ new ResizeObserver(([{contentRect:r}])=>{
+  const combined=!card.hidden&&r.width>=1050&&r.height>=465;
+  if(combined!==card.classList.contains('swCombined'))solarView(combined,combined)
+ }).observe(card);
  new MutationObserver(()=>{if(card.hidden&&!movies.hidden)solarView(false)}).observe(card,{attributes:true,attributeFilter:['hidden']});
  const node=(tag,value)=>{const n=document.createElement(tag);if(value!=null)n.textContent=value;return n};
  const accent=v=>['#58b8ad','#e6c253','#ec923e','#e76355','#cb506d','#b272db'][v]||'#90949b';
