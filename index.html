@@ -686,7 +686,7 @@ body{padding-bottom:78px}
 #bulletin a{display:inline-block;margin-bottom:14px}
 @media(max-width:650px){#strip>div{display:grid;grid-template-columns:1fr auto auto auto;gap:2px;padding:5px 12px}#strip #headline{grid-row:2;grid-column:1/-1;width:100%}body{padding-bottom:92px}}
 </style>
-<div id="strip" role="region" aria-label="Local weather alerts"><div>
+<div id="strip" role="region" aria-label="Local and space weather alerts"><div>
 <strong>⚠ Local alerts</strong>
 <button id="headline" aria-haspopup="dialog">Checking for active alerts…</button>
 <span id="position"></span>
@@ -696,8 +696,53 @@ body{padding-bottom:78px}
 </div></div>
 <dialog id="bulletin" aria-labelledby="alertsTitle"><header><h2 id="alertsTitle">Weather alerts</h2><button id="closeAlerts" aria-label="Close alerts">×</button></header>
 <div id="updated"></div><a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service ↗</a>
-<a href="https://oktraffic.org/#/map" target="_blank" rel="noopener">OKTraffic ↗</a><div id="reports"></div></dialog>
+<a href="https://oktraffic.org/#/map" target="_blank" rel="noopener">OKTraffic ↗</a> <a href="https://www.spaceweather.gov/products/alerts-watches-and-warnings" target="_blank" rel="noopener">NOAA Space Weather ↗</a><div id="reports"></div></dialog>
 <script>
+let swRequest,swRequested=0;
+function fetchSpaceNotices(){
+ if(!swRequest||Date.now()-swRequested>=60000){
+  swRequested=Date.now();
+  swRequest=fetch('https://services.swpc.noaa.gov/products/alerts.json',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+   .then(r=>{if(!r.ok)throw Error();return r.json()})
+   .then(rows=>{if(!Array.isArray(rows))throw Error();return rows})
+   .catch(e=>{swRequest=null;throw e})
+ }
+ return swRequest
+}
+function tickerSpace(rows,stamp,now=Date.now()){
+ const day=86400000,seen=new Set(),results=[];
+ const utc=s=>Date.parse(s.replace(/(\d{2})(\d{2}) UTC$/,'$1:$2 UTC'));
+ for(const row of [...rows].sort((a,b)=>b.issue_datetime.localeCompare(a.issue_datetime))){
+  const text=row.message||'',sent=Date.parse(row.issue_datetime.replace(' ','T').replace(/Z?$/,'Z'));
+  if(!Number.isFinite(sent)||sent>now)continue;
+  const title=text.match(/^\s*((?:[A-Z-]+ )*(WARNING|WATCH|ALERT|SUMMARY)):\s*([^\r\n]+)/im);
+  if(!title||/\b(TEST|EXERCISE)\b/i.test(title[1]))continue;
+  const kind=title[2].toUpperCase(),key=row.product_id||text.match(/Message Code:\s*(\S+)/i)?.[1];
+  if(!key||seen.has(key))continue;
+  seen.add(key);
+  if(/cancel|summary|expired|^ended/i.test(title[1]))continue;
+  const end=text.match(/^(?:Now Valid Until|Valid To|Valid Until|End Time):\s*([^\r\n]+)/im);
+  let until=end?utc(end[1].trim())+60000:NaN;
+  if(kind==='WATCH'&&!end){
+   const dates=[];
+   for(const m of text.matchAll(/([A-Z][a-z]{2})\s+(\d{1,2}):\s*(G[1-5]|None)\b/g)){
+    if(m[3]==='None')continue;
+    let date=Date.parse(m[1]+' '+m[2]+' '+new Date(sent).getUTCFullYear()+' UTC');
+    if(date<sent-180*day)date=new Date(date).setUTCFullYear(new Date(sent).getUTCFullYear()+1);
+    dates.push(date+day)
+   }
+   if(dates.length)until=Math.max(...dates)
+  }
+  const recent=!Number.isFinite(until);
+  if(recent)until=sent+day;
+  if(until<=now)continue;
+  results.push({id:'space-'+key+'-'+sent,space:true,until,sent,expires:recent?null:until,
+   event:'Space Weather · '+title[1].trim()+': '+title[3].trim(),
+   areaDesc:(recent?'Recent · ':'')+'Issued '+stamp(sent),
+   description:text,senderName:'NOAA Space Weather Prediction Center'})
+ }
+ return results
+}
 (()=>{
 const strip=el('strip'), headline=el('headline'), panel=el('bulletin'),pause=el('pauseAlerts');
 let weatherOnly=[],alerts=[],index=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,busy=false,failed=false,last=0;
@@ -708,16 +753,18 @@ const label=a=>[a.event,a.areaDesc,a.expires?'Expires '+stamp(a.expires):''].fil
 function render(){
 const a=alerts[index],n=alerts.length;
 strip.dataset.level=a?(/warning/i.test(a.event)||rank(a)<2?'warning':'watch'):'';
-headline.textContent=a?label(a)+(failed?' · Weather unavailable':''):failed?'Weather unavailable · Check sources':'No weather alerts for '+activeZip;
+strip.querySelector('strong').textContent=a?.space?'⚠ Space Weather':'⚠ '+activeZip+' alerts';
+const issues=[failed&&'Local weather unavailable',spaceFailed&&'Space weather unavailable'].filter(Boolean).join(' · ');
+headline.textContent=a?label(a)+(issues?' · '+issues:''):issues||(!last||!spaceLast?'Checking for active alerts…':'No local or space weather alerts');
 headline.title=headline.textContent;
 el('position').textContent=n? (index+1)+' / '+n:'';
 pause.hidden=el('nextAlert').hidden=n<2;
 pause.textContent=paused?'▶':'Ⅱ';
 pause.setAttribute('aria-label',paused?'Resume alerts':'Pause alerts');
-el('retryAlerts').hidden=!failed;
+el('retryAlerts').hidden=!(failed||spaceFailed);
 }
 function details(){
-el('updated').textContent=failed?'Unable to retrieve current alerts.':last?'Checked '+stamp(last)+' · '+alerts.length+' active':'Checking…';
+el('updated').textContent='Local weather · '+(failed?'Unavailable':last?stamp(last):'Checking…')+' · Space weather · '+(spaceFailed?'Unavailable':spaceLast?stamp(spaceLast):'Checking…')+' · '+alerts.length+' notices';
 const box=el("reports");box.replaceChildren();
 alerts.slice(index).concat(alerts.slice(0,index)).forEach((a,i)=>{
 let article=document.createElement('article'),d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');
@@ -725,16 +772,33 @@ s.textContent=label(a);p.textContent=[a.headline,a.description,a.instruction,a.s
 d.open=i===0;d.append(s,p);article.append(d);box.append(article)
 })
 }
-let version=0;async function refresh(){const request=version;
+let space=[],spaceFailed=false,spaceBusy=false,spaceLast=0;
+function combine(){
+ const current=alerts[index]?.id;
+ space=space.filter(a=>a.until>Date.now());
+ alerts=[...weatherOnly,...space];
+ index=Math.max(0,alerts.findIndex(a=>a.id===current));
+ render();if(panel.open)details()
+}
+async function refreshSpace(){
+ if(spaceBusy)return;
+ spaceBusy=true;
+ try{space=tickerSpace(await fetchSpaceNotices(),stamp);spaceFailed=false;spaceLast=Date.now()}
+ catch{spaceFailed=true;space=[]}
+ finally{spaceBusy=false;combine()}
+}
+let version=0;async function refresh(){
+ refreshSpace();
+ const request=version;
 if(busy)return;busy=true;
 try{
 let response=await fetch('https://api.weather.gov/alerts/active?point='+alertPoint,{cache:'no-store',signal:AbortSignal.timeout(15000)});
 if(!response.ok)throw Error();
-let json=await response.json(),current=alerts[index]?.id;
+let json=await response.json();
 if(request!==version)return;weatherOnly=json.features.map(f=>f.properties).filter(a=>a.status==='Actual'&&a.messageType!=='Cancel'&&(!a.expires||Date.parse(a.expires)>Date.now())&&(!a.ends||Date.parse(a.ends)>Date.now())).sort((a,b)=>rank(a)-rank(b)||Date.parse(b.sent)-Date.parse(a.sent));
-alerts=weatherOnly;index=Math.max(0,alerts.findIndex(a=>a.id===current));last=Date.now();failed=false
-}catch{if(request!==version)return;failed=true;weatherOnly=[];alerts=[];index=0}
-busy=false;render();if(panel.open)details()
+last=Date.now();failed=false
+}catch{if(request!==version)return;failed=true;weatherOnly=[]}
+busy=false;combine()
 }
 
 function advance(){if(alerts.length>1){index=(index+1)%alerts.length;render()}}
@@ -742,14 +806,14 @@ pause.onclick=()=>{paused=!paused;render()};
 el('nextAlert').onclick=advance;el('retryAlerts').onclick=refresh;
 headline.onclick=()=>{details();panel.showModal();panel.scrollTop=0};
 el('closeAlerts').onclick=()=>panel.close();
-setInterval(()=>{if(!paused&&!document.hidden&&!strip.matches(':hover')&&!panel.open)advance()},9000);
+setInterval(()=>{if(space.some(a=>a.until<=Date.now()))combine();if(!paused&&!document.hidden&&!strip.matches(':hover')&&!panel.open)advance()},9000);
 setInterval(()=>{if(!document.hidden)refresh()},120000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>120000)refresh()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-Math.min(last,spaceLast)>120000)refresh()});
 window.addEventListener('zipchange',()=>{
 version++;busy=false;weatherOnly=[];alerts=[];index=0;failed=false;last=0;
 el('alertsTitle').textContent='Alerts · '+activeZip;
 el('strip').querySelector('strong').textContent='⚠ '+activeZip+' alerts';
-render();headline.textContent='Checking for active alerts…';refresh()
+combine();refresh()
 })
 })();
 </script><style>
@@ -2748,6 +2812,7 @@ openDashboard(current);
   img.src=root+'images/animations/ovation/north/latest.jpg?t='+Math.floor(Date.now()/300000);
   await Promise.all([['noaa-scales',scales,'swTime'],['alerts',notices,'swList'],['noaa-planetary-k-index',geomagnetic,'swKp']].map(async([path,draw,id])=>{
    try{
+    if(path==='alerts'){draw(await fetchSpaceNotices());return}
     const r=await fetch(root+'products/'+path+'.json',{signal:AbortSignal.timeout(15000)});
     if(!r.ok)throw Error();
     draw(await r.json())
