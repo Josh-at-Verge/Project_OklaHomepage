@@ -28,16 +28,16 @@ html[data-night] #zipForm input{color:inherit}
 @media(max-width:800px){.grid{grid-template-columns:1fr}.hero{display:block}form{margin-top:18px}nav{gap:10px}main{padding:16px 9px}section{padding:15px}header,footer{flex-wrap:wrap}select{font-size:17px}svg{opacity:.52}}
 </style>
 <main>
-<div class="hero">
+<div class="hero" id="homeBanner">
 <svg id="skyArt" role="img" viewBox="0 0 620 120" preserveAspectRatio="xMaxYMid slice"></svg>
 <div><b style="background:none;padding:0;color:#ffcf8b" id="town">Yukon, Oklahoma</b><time id="clock"></time><div id="date"></div></div>
 <form action="https://www.google.com/search"><input type="search" name="q" placeholder="Search Google" aria-label="Search Google" required><button aria-label="Search">→</button></form><nav id="displaySettings" aria-label="Location and appearance"><button id="placeButton" aria-label="Change ZIP code" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><span id="zipLabel">Auto</span></button><select id="theme" aria-label="Color mode" title="Auto follows your system theme"><option>Auto</option><option>Light</option><option>Dark</option></select></nav></div>
-<div id="presets" role="group" aria-label="Widget layout"><strong>Layout</strong>
+<div id="presets" role="group" aria-label="Widget layout"><time id="compactClock"></time><strong>Layout</strong>
 <button data-preset="stack" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h14v7H1z M1 10h14v7H1z M17 1h6v16h-6z"/></svg>Stacked</button>
 <button data-preset="columns" aria-pressed="true"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h5v16H1z M8 1h7v16H8z M17 1h6v16h-6z"/></svg>Columns</button>
 <button data-preset="camera" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h15v9H1z M18 1h5v9h-5z M1 12h22v5H1z"/></svg>Cameras first</button>
 <button data-preset="map" aria-pressed="false"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M1 1h6v16H1z M9 1h14v9H9z M9 12h14v5H9z"/></svg>Map first</button>
-<button id="myWidgets" hidden aria-pressed="false">My layout</button><select id="addChoice" aria-label="Add widget" title="Choose a widget to add to this dashboard"><option value="" disabled selected>Widgets</option></select><div id="pageNav" role="group" aria-label="Dashboards"><span id="pageNumber" role="status" aria-live="polite">1 / 1</span><label id="gridLabel"><span>Grid</span><select id="gridSize" aria-label="Grid size" title="Snap widgets to a grid on this dashboard. Sizes include the 8 px gutter."><option value="0">Off</option><option value="8">8 px</option><option value="16">16 px</option><option value="24">24 px</option><option value="32">32 px</option><option value="48">48 px</option><option value="64">64 px</option></select></label><button id="pageLeft" aria-label="Previous dashboard" title="Previous dashboard" disabled>‹</button><button id="pageRight" aria-label="Next dashboard" title="Next dashboard" disabled>›</button><button id="pageNew" aria-label="New dashboard" title="New dashboard">+</button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div></div>
+<button id="myWidgets" hidden aria-pressed="false">My layout</button><select id="addChoice" aria-label="Add widget" title="Choose a widget to add to this dashboard"><option value="" disabled selected>Widgets</option></select><div id="pageNav" role="group" aria-label="Dashboards"><span id="pageNumber" role="status" aria-live="polite">1 / 1</span><label id="gridLabel"><span>Grid</span><select id="gridSize" aria-label="Grid size" title="Snap widgets to a grid on this dashboard. Sizes include the 8 px gutter."><option value="0">Off</option><option value="8">8 px</option><option value="16">16 px</option><option value="24">24 px</option><option value="32">32 px</option><option value="48">48 px</option><option value="64">64 px</option></select></label><button id="pageLeft" aria-label="Previous dashboard" title="Previous dashboard" disabled>‹</button><button id="pageRight" aria-label="Next dashboard" title="Next dashboard" disabled>›</button><button id="pageNew" aria-label="New dashboard" title="New dashboard">+</button><button id="headerToggle" type="button" aria-controls="homeBanner" aria-expanded="true" aria-label="Collapse header and layout controls" title="Collapse header and layout controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m5 17 7-7 7 7M5 5h14"/></svg></button><button id="screenMode" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Full screen</span></button></div></div>
 <div id="emptyWidgets" hidden>Choose a widget from the <strong>Widgets</strong> dropdown to start this dashboard.</div><div role="status" id="widgetMessage"></div><div class="grid" id="dashboard" data-layout="columns"><section id="cameraWidget" aria-label="Cameras">
 <header><h2>Cameras</h2><aside><button id="openGrid">Grid View</button><button id="prev" aria-label="Previous camera">‹</button><button id="next" aria-label="Next camera">›</button><button id="reload" aria-label="Reload camera">↻</button></aside></header>
 <div class="row"><div class="camBar"><select class="camType" aria-label="Camera type" id="homeType"><option value="all">All Cameras</option><option value="weather">KWTV Cameras</option><option value="kfor">KFOR Cameras</option><option value="traffic">Traffic Cameras</option></select><select id="cams" aria-label="Choose a camera"></select><select id="bearing" aria-label="Traffic direction" hidden></select></div></div>
@@ -2032,6 +2032,21 @@ body:not(.wallMode) #dashboard[data-layout=custom]{display:block;flex:none;heigh
 @media(max-width:480px){#presets #pageNav #screenMode span,#gridLabel span{display:none}#pageNav{gap:3px}#gridLabel{margin:0}#presets #pageNav button:not(#screenMode){width:30px}}
 #pageNav{margin-left:auto;display:flex;align-items:center;gap:4px;flex:none}
 #presets #pageNav button:not(#screenMode){width:2em;padding:0;font-size:calc(17 * var(--u,1px));line-height:1}
+#compactClock{display:none}
+#presets #headerToggle svg{width:17px;height:17px}
+#headerToggle[aria-expanded=false] svg{transform:rotate(180deg)}
+html.compactHeader #homeBanner,html.compactHeader #presets>:is(strong,[data-preset],#myWidgets),html.compactHeader #gridLabel{display:none}
+html.compactHeader body:not(.wallMode) #presets{display:flex;align-items:center;gap:6px;margin-top:0}
+html.compactHeader #compactClock{display:block;font:650 15px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0 5px}
+html.compactHeader #presets #pageNav{margin-left:auto}
+html.compactHeader #presets #pageNav button,html.compactHeader #presets #addChoice{height:30px}
+html.compactHeader #dashboard{margin-top:6px}
+@media(max-width:600px){
+ html.compactHeader #compactClock,html.compactHeader #presets #pageNav #screenMode span{display:none}
+ html.compactHeader #presets #addChoice{width:85px;padding:0 3px}
+ html.compactHeader #presets #pageNav{gap:2px}
+ html.compactHeader #presets #pageNav button:not(#screenMode){width:29px}
+}
 #pageNav button:disabled{opacity:.46;cursor:default}
 #pageNumber{font:600 calc(13 * var(--u,1px)) system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;min-width:3em}
 #presets #pageNav #screenMode{margin-left:5px}
@@ -2069,6 +2084,23 @@ if(stored&&!stored.separateRadar&&stored.list.some(x=>['mesonet','nwsCard'].incl
  stored.list.push({id:'radarWidget',x:wx.x,y:wx.y+wx.h+8,w:wx.w,h:height});
  stored.separateRadar=true
 }
+const headerToggle=el('headerToggle'),compactKey='homepage.compactHeader';
+function setCompactHeader(compact){
+ document.documentElement.classList.toggle('compactHeader',compact);
+ headerToggle.setAttribute('aria-expanded',String(!compact));
+ headerToggle.title=(compact?'Expand':'Collapse')+' header and layout controls';
+ headerToggle.setAttribute('aria-label',headerToggle.title);
+ el('compactClock').textContent=el('clock').textContent
+}
+try{setCompactHeader(localStorage.getItem(compactKey)==='1')}catch{}
+new MutationObserver(()=>{el('compactClock').textContent=el('clock').textContent})
+ .observe(el('clock'),{childList:true,characterData:true,subtree:true});
+headerToggle.onclick=()=>{
+ const compact=headerToggle.getAttribute('aria-expanded')==='true';
+ setCompactHeader(compact);
+ try{localStorage.setItem(compactKey,compact?'1':'0')}catch{}
+ if(custom)fitScreen()
+};
 const gridSelect=el('gridSize');
 let pitch=0;
 function setGrid(value){
